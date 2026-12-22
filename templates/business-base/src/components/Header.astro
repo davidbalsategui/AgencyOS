@@ -1,0 +1,41 @@
+---
+import { Image } from "astro:assets";
+import type { Link, SiteConfig } from "../config/types.ts";
+import { UI } from "../content/ui.ts";
+import Button from "./Button.astro";
+interface Props { config: SiteConfig; links: Link[] }
+const { config, links } = Astro.props;
+const { business, header } = config;
+const ui = UI[config.lang];
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="#content">
+      {business.logo
+        ? <Image src={business.logo.src} alt={business.logo.alt} height={40} width={Math.round(40 * business.logo.src.width / business.logo.src.height)} loading="eager" />
+        : business.name}
+    </a>
+    {links.length > 0 && (
+      <>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">{ui.menu}</button>
+        <nav id="menu" aria-label={ui.nav}>
+          <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+          {header.cta && <Button link={header.cta} />}
+        </nav>
+      </>
+    )}
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>(".menu-button");
+  const menu = document.getElementById("menu");
+  if (button && menu) {
+    const set = (open: boolean) => button.setAttribute("aria-expanded", String(open));
+    button.addEventListener("click", () => set(button.getAttribute("aria-expanded") !== "true"));
+    menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) set(false); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && button.getAttribute("aria-expanded") === "true") { set(false); button.focus(); }
+    });
+  }
+</script>

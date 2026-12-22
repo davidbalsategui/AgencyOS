@@ -25,7 +25,7 @@ export function run(ctx: Context, sql: string, ...params: SQLInputValue[]): void
 
 export function recordEvent(
   ctx: Context,
-  event: { projectId: string; type: EventType; message: string; taskId?: string; agentId?: string | null },
+  event: { projectId: string | null; type: EventType; message: string; taskId?: string; agentId?: string | null },
 ): void {
   run(
     ctx,

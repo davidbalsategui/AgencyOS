@@ -1,0 +1,6 @@
+---
+import type { Link } from "../config/types.ts";
+interface Props { link: Link; variant?: "primary" | "quiet" | "secondary" }
+const { link, variant = "primary" } = Astro.props;
+---
+<a class={`button button-${variant}`} href={link.href}>{link.label}</a>

@@ -1,7 +1,10 @@
 import { findAgent } from "./agents.ts";
 import { all, type Context, newId, now, one, recordEvent, run } from "./context.ts";
 import { transaction } from "./db.ts";
+import { assertDeliverables, normalizePath } from "./deliverables.ts";
+import { approvalProblem, contentHash } from "./evidence.ts";
 import { assertOpen, getProject } from "./projects.ts";
+import { TASK_COLUMNS, toTask } from "./rows.ts";
 import {
   AgencyError, assertId, type Dependency, type EventType, oneOf, PRIORITIES, type Task, type TaskStatus,
   TASK_STATUSES, text,
@@ -22,21 +25,23 @@ const TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
 const EVENTS: Partial<Record<TaskStatus, [EventType, string]>> = {
   assigned: ["task_assigned", "Tarea asignada"],
   working: ["task_started", "Tarea iniciada"],
+  waiting: ["task_waiting", "Tarea en espera"],
+  reviewing: ["task_reviewing", "Tarea en revisión"],
   completed: ["task_completed", "Tarea completada"],
   failed: ["task_failed", "Tarea fallida"],
   blocked: ["task_blocked", "Tarea bloqueada"],
+  cancelled: ["task_cancelled", "Tarea cancelada"],
 };
 
 // Solo se cambian dependencias antes de que la tarea empiece.
 const EDITABLE: TaskStatus[] = ["pending", "assigned", "blocked", "failed"];
 
-const SELECT = `SELECT id, project_id AS projectId, title, description, status, priority, agent_id AS agentId,
-  created_at AS createdAt, updated_at AS updatedAt, started_at AS startedAt, completed_at AS completedAt FROM tasks`;
+const SELECT = `SELECT ${TASK_COLUMNS} FROM tasks t`;
 
 export function getTask(ctx: Context, id: string): Task {
-  const task = one<Task>(ctx, `${SELECT} WHERE id = ?`, assertId(id, "Tarea"));
-  if (!task) throw new AgencyError(`No existe la tarea "${id}"`);
-  return task;
+  const row = one<Record<string, unknown>>(ctx, `${SELECT} WHERE t.id = ?`, assertId(id, "Tarea"));
+  if (!row) throw new AgencyError(`No existe la tarea "${id}"`);
+  return toTask(row);
 }
 
 export interface TaskFilter {
@@ -53,15 +58,15 @@ export function listTasks(ctx: Context, filter: TaskFilter = {}): Task[] {
   const params: string[] = [];
   const add = (sql: string, value: string) => (where.push(sql), params.push(value));
 
-  if (filter.projectId) add("project_id = ?", getProject(ctx, filter.projectId).id);
-  else where.push("project_id IN (SELECT id FROM projects WHERE status <> 'archived')");
-  if (filter.agentId) add("agent_id = ?", findAgent(filter.agentId).id);
-  if (filter.status) add("status = ?", oneOf(filter.status, TASK_STATUSES, "Estado"));
-  if (filter.open) where.push("status NOT IN ('completed','cancelled')");
+  if (filter.projectId) add("t.project_id = ?", getProject(ctx, filter.projectId).id);
+  else where.push("t.project_id IN (SELECT id FROM projects WHERE status <> 'archived')");
+  if (filter.agentId) add("t.agent_id = ?", findAgent(filter.agentId).id);
+  if (filter.status) add("t.status = ?", oneOf(filter.status, TASK_STATUSES, "Estado"));
+  if (filter.open) where.push("t.status NOT IN ('completed','cancelled')");
 
-  return all<Task>(ctx, `${SELECT} WHERE ${where.join(" AND ")}
-    ORDER BY CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END,
-    created_at, rowid`, ...params);
+  return all<Record<string, unknown>>(ctx, `${SELECT} WHERE ${where.join(" AND ")}
+    ORDER BY CASE t.priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END,
+    t.created_at, t.rowid`, ...params).map(toTask);
 }
 
 export function listDependencies(ctx: Context, taskId: string): Dependency[] {
@@ -71,6 +76,11 @@ export function listDependencies(ctx: Context, taskId: string): Dependency[] {
      WHERE task_id = ? ORDER BY rowid`, taskId)
     .map((d) => ({ ...d, required: d.required === 1 }));
 }
+
+export const missingDependencies = (ctx: Context, taskId: string): string[] =>
+  all<{ id: string }>(ctx,
+    `SELECT t.id FROM task_dependencies d JOIN tasks t ON t.id = d.depends_on_id
+     WHERE d.task_id = ? AND d.required = 1 AND t.status <> 'completed'`, taskId).map((m) => m.id);
 
 function insertDependency(ctx: Context, task: Task, dependsOnId: string, required: boolean): void {
   const target = getTask(ctx, dependsOnId);
@@ -110,44 +120,55 @@ export function removeDependency(ctx: Context, taskId: string, dependsOnId: stri
 export interface NewTask {
   projectId: string;
   title: string;
+  /** Objetivo de la tarea. */
   description?: string;
   priority?: string;
   agentId?: string;
   dependsOn?: string[];
   optionalDependsOn?: string[];
+  stage?: Task["stage"];
+  inputFiles?: string[];
+  outputFiles?: string[];
+  acceptanceCriteria?: string[];
 }
 
-export function createTask(ctx: Context, input: NewTask): Task {
+export const createTask = (ctx: Context, input: NewTask): Task => transaction(ctx.db, () => insertTask(ctx, input));
+
+/** Debe llamarse dentro de una transacción. */
+export function insertTask(ctx: Context, input: NewTask): Task {
   const title = text(input.title, "El título", 200);
   const description = input.description ? text(input.description, "La descripción", 2000) : "";
   const priority = oneOf(input.priority ?? "medium", PRIORITIES, "Prioridad");
-
-  return transaction(ctx.db, () => {
-    const project = assertOpen(ctx, input.projectId);
-    const id = newId("t");
-    const at = now();
-    run(ctx,
-      `INSERT INTO tasks (id, project_id, title, description, status, priority, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)`,
-      id, project.id, title, description, priority, at, at);
-    recordEvent(ctx, { projectId: project.id, taskId: id, type: "task_created", message: `Tarea creada: ${title}` });
-    const task = getTask(ctx, id);
-    for (const dependency of input.dependsOn ?? []) insertDependency(ctx, task, dependency, true);
-    for (const dependency of input.optionalDependsOn ?? []) insertDependency(ctx, task, dependency, false);
-    if (input.agentId) apply(ctx, task, "assigned", findAgent(input.agentId).id);
-    return getTask(ctx, id);
-  });
+  const project = assertOpen(ctx, input.projectId);
+  const paths = (list: string[] = []) => JSON.stringify(list.map((p) => normalizePath(ctx.root, project.id, p)));
+  const criteria = (input.acceptanceCriteria ?? []).map((c) => text(c, "El criterio", 300));
+  const id = newId("t");
+  const at = now();
+  run(ctx,
+    `INSERT INTO tasks (id, project_id, title, description, status, priority, created_at, updated_at,
+       stage, input_files, output_files, acceptance_criteria)
+     VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?)`,
+    id, project.id, title, description, priority, at, at,
+    input.stage ?? null, paths(input.inputFiles), paths(input.outputFiles), JSON.stringify(criteria));
+  recordEvent(ctx, { projectId: project.id, taskId: id, type: "task_created", message: `Tarea creada: ${title}` });
+  const task = getTask(ctx, id);
+  for (const dependency of input.dependsOn ?? []) insertDependency(ctx, task, dependency, true);
+  for (const dependency of input.optionalDependsOn ?? []) insertDependency(ctx, task, dependency, false);
+  if (input.agentId) apply(ctx, task, "assigned", findAgent(input.agentId).id);
+  return getTask(ctx, id);
 }
 
 /** Escribe el nuevo estado y su evento. Debe llamarse dentro de una transacción. */
-function apply(ctx: Context, task: Task, status: TaskStatus, agentId: string | null, note?: string): void {
+function apply(
+  ctx: Context, task: Task, status: TaskStatus, agentId: string | null, note?: string, override?: [EventType, string],
+): void {
   const at = now();
   run(ctx, "UPDATE tasks SET status = ?, agent_id = ?, updated_at = ?, started_at = ?, completed_at = ? WHERE id = ?",
     status, agentId, at,
     status === "working" ? (task.startedAt ?? at) : task.startedAt,
     status === "completed" ? at : null,
     task.id);
-  const event = EVENTS[status];
+  const event = override ?? EVENTS[status];
   if (event) {
     const [type, label] = event;
     recordEvent(ctx, {
@@ -157,40 +178,81 @@ function apply(ctx: Context, task: Task, status: TaskStatus, agentId: string | n
   }
 }
 
-export function assignTask(ctx: Context, taskId: string, agentId: string): Task {
+/** Debe llamarse dentro de una transacción. Reasignar al mismo agente no hace nada. */
+export function assign(ctx: Context, taskId: string, agentId: string): Task {
   const agent = findAgent(agentId);
-  return transaction(ctx.db, () => {
-    const task = getTask(ctx, taskId);
-    assertOpen(ctx, task.projectId);
-    // Reasignar una tarea ya asignada es válido; una en curso, no.
-    if (task.status !== "assigned" && !TRANSITIONS[task.status].includes("assigned")) {
-      throw new AgencyError(`No se puede asignar una tarea ${task.status}`);
-    }
-    apply(ctx, task, "assigned", agent.id);
-    return getTask(ctx, taskId);
-  });
+  const task = getTask(ctx, taskId);
+  assertOpen(ctx, task.projectId);
+  if (task.status === "assigned" && task.agentId === agent.id) return task;
+  // Reasignar una tarea ya asignada es válido; una en curso, no.
+  if (task.status !== "assigned" && !TRANSITIONS[task.status].includes("assigned")) {
+    throw new AgencyError(`No se puede asignar una tarea ${task.status}`);
+  }
+  apply(ctx, task, "assigned", agent.id);
+  return getTask(ctx, taskId);
 }
 
-function move(ctx: Context, taskId: string, status: TaskStatus, note?: string): Task {
-  const message = note === undefined ? undefined : text(note, "El motivo", 160);
-  return transaction(ctx.db, () => {
-    const task = getTask(ctx, taskId);
-    assertOpen(ctx, task.projectId);
-    if (!TRANSITIONS[task.status].includes(status)) {
-      throw new AgencyError(`Transición de tarea no permitida: ${task.status} → ${status}`);
-    }
-    if (status === "working") {
-      const missing = all<{ id: string }>(ctx,
-        `SELECT t.id FROM task_dependencies d JOIN tasks t ON t.id = d.depends_on_id
-         WHERE d.task_id = ? AND d.required = 1 AND t.status <> 'completed'`, task.id);
-      if (missing.length) {
-        throw new AgencyError(`Faltan dependencias por completar: ${missing.map((m) => m.id).join(", ")}`);
-      }
-    }
-    apply(ctx, task, status, task.agentId, message);
-    return getTask(ctx, taskId);
-  });
+export const assignTask = (ctx: Context, taskId: string, agentId: string): Task =>
+  transaction(ctx.db, () => assign(ctx, taskId, agentId));
+
+/** Motivo por el que la entrega no puede avanzar, o null. */
+export function deliveryBlocker(ctx: Context, projectId: string): string | null {
+  const problem = approvalProblem(ctx, projectId);
+  if (problem) return problem;
+  const open = one(ctx,
+    "SELECT 1 FROM tasks WHERE project_id = ? AND stage = 'correction' AND status NOT IN ('completed','cancelled')",
+    projectId);
+  return open ? "hay correcciones abiertas" : null;
 }
+
+function assertGates(ctx: Context, task: Task, status: TaskStatus): void {
+  if (status === "working") {
+    const missing = missingDependencies(ctx, task.id);
+    if (missing.length) throw new AgencyError(`Faltan dependencias por completar: ${missing.join(", ")}`);
+  }
+  if (task.stage === "delivery" && (status === "working" || status === "completed")) {
+    const blocker = deliveryBlocker(ctx, task.projectId);
+    if (blocker) throw new AgencyError(`La entrega no puede avanzar: ${blocker}`);
+  }
+  if (status !== "completed") return;
+  if (task.stage === "review") {
+    const done = one(ctx, "SELECT 1 FROM reviews WHERE project_id = ? AND status = 'completed' AND content_hash = ?",
+      task.projectId, contentHash(ctx.root, task.projectId));
+    if (!done) throw new AgencyError("No hay ninguna revisión con veredicto registrado sobre el contenido actual");
+  }
+  assertDeliverables(ctx, task.projectId, task.outputFiles, getProject(ctx, task.projectId).mode);
+}
+
+/** Debe llamarse dentro de una transacción. */
+export function transition(
+  ctx: Context, taskId: string, status: TaskStatus, options: { note?: string; ownerApproval?: boolean } = {},
+): Task {
+  const note = options.note === undefined ? undefined : text(options.note, "El motivo", 160);
+  const task = getTask(ctx, taskId);
+  assertOpen(ctx, task.projectId);
+  if (!TRANSITIONS[task.status].includes(status)) {
+    throw new AgencyError(`Transición de tarea no permitida: ${task.status} → ${status}`);
+  }
+  if (task.stage === "delivery" && status === "completed" && !options.ownerApproval) {
+    throw new AgencyError("La entrega la aprueba el propietario: pasa la tarea a revisión y usa delivery approve");
+  }
+  assertGates(ctx, task, status);
+  const reopened = (task.status === "blocked" || task.status === "failed") &&
+    (status === "pending" || status === "assigned");
+  apply(ctx, task, status, task.agentId, note, reopened ? ["task_reopened", "Tarea reabierta"] : undefined);
+  if (status === "completed") {
+    for (const path of task.outputFiles) {
+      recordEvent(ctx, {
+        projectId: task.projectId, taskId: task.id, agentId: task.agentId, type: "deliverable_ready",
+        message: `Entregable listo: ${path}`,
+      });
+    }
+  }
+  return getTask(ctx, taskId);
+}
+
+const move = (ctx: Context, taskId: string, status: TaskStatus, note?: string): Task =>
+  transaction(ctx.db, () => transition(ctx, taskId, status, { note }));
 
 export const startTask = (ctx: Context, id: string): Task => move(ctx, id, "working");
 export const completeTask = (ctx: Context, id: string): Task => move(ctx, id, "completed");
@@ -202,5 +264,11 @@ export const cancelTask = (ctx: Context, id: string): Task => move(ctx, id, "can
 
 /** Devuelve una tarea bloqueada o fallida a assigned (con agente) o pending. */
 export function reopenTask(ctx: Context, taskId: string): Task {
-  return move(ctx, taskId, getTask(ctx, taskId).agentId ? "assigned" : "pending");
+  return transaction(ctx.db, () => {
+    const task = getTask(ctx, taskId);
+    if (task.status !== "blocked" && task.status !== "failed") {
+      throw new AgencyError(`Solo se reabren tareas bloqueadas o fallidas, no ${task.status}`);
+    }
+    return transition(ctx, taskId, task.agentId ? "assigned" : "pending");
+  });
 }

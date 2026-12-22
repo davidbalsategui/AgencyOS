@@ -1,0 +1,30 @@
+/* Solo composición: los valores de cada dirección están en config/directions.ts. */
+
+/* Editorial: titular a todo ancho y fotografía panorámica. */
+@media (min-width: 64rem) {
+  [data-direction="editorial"] .hero-grid { grid-template-columns: 7fr 5fr; column-gap: var(--space-4); align-items: end; }
+  [data-direction="editorial"] .hero h1 { grid-column: 1; font-size: clamp(3.5rem, 6vw, 6.25rem); }
+  [data-direction="editorial"] .hero-media { grid-column: 1 / -1; }
+  [data-direction="editorial"] .hero-media img { aspect-ratio: 21 / 9; }
+  [data-direction="editorial"] .section-head { grid-template-columns: 5fr 7fr; align-items: end; }
+}
+
+/* Modern: retícula partida y encabezados compactos. */
+@media (min-width: 64rem) {
+  [data-direction="modern"] .hero-grid:not(.no-image) { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; column-gap: var(--space-4); }
+  [data-direction="modern"] .hero h1 { grid-column: 1; align-self: end; font-size: clamp(3rem, 4.6vw, 4.5rem); }
+  [data-direction="modern"] .hero-lead { grid-column: 1; }
+  [data-direction="modern"] .hero-media { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  [data-direction="modern"] .hero:has(.no-image) h1 { grid-column: 1; }
+}
+[data-direction="modern"] .hero-media img { box-shadow: var(--shadow); }
+
+/* Warm: portada centrada con imagen en arco. */
+[data-direction="warm"] .hero { background: var(--color-surface); }
+[data-direction="warm"] .hero-grid { text-align: center; justify-items: center; }
+[data-direction="warm"] .hero-lead { justify-items: center; }
+[data-direction="warm"] .hero .actions { justify-content: center; }
+[data-direction="warm"] .hero h1 { max-width: 18ch; }
+[data-direction="warm"] .hero-media { width: min(40rem, 100%); }
+[data-direction="warm"] .hero-media img { aspect-ratio: 1; border-radius: 50% 50% var(--radius-media) var(--radius-media) / 45% 45% var(--radius-media) var(--radius-media); }
+[data-direction="warm"] .section-head { justify-items: center; text-align: center; }

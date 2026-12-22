@@ -6,12 +6,21 @@ export const TASK_STATUSES = [
 export const PRIORITIES = ["low", "medium", "high", "critical"] as const;
 export const EVENT_TYPES = [
   "project_created", "task_created", "task_assigned", "task_started", "task_completed", "task_failed",
-  "task_blocked", "review_requested", "review_completed",
+  "task_blocked", "review_requested", "review_completed", "task_waiting", "task_reviewing", "task_cancelled",
+  "task_reopened", "project_updated", "project_archived", "handoff_created", "deliverable_ready",
+  "correction_requested", "correction_limit_reached",
 ] as const;
 export const EVENT_ORIGINS = ["manual", "test", "observed"] as const;
 export const REVIEW_STATUSES = ["requested", "in_progress", "completed"] as const;
 export const VERDICTS = ["APPROVED", "CHANGES_REQUIRED", "BLOCKED"] as const;
 
+export const REVIEW_SCOPES = ["client", "agency"] as const;
+export const STAGES = [
+  "brief", "strategy", "design", "copy", "frontend", "backend", "seo", "review", "delivery",
+] as const;
+
+export type ReviewScope = (typeof REVIEW_SCOPES)[number];
+export type Stage = (typeof STAGES)[number];
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export type ProjectMode = (typeof PROJECT_MODES)[number];
 export type TaskStatus = (typeof TASK_STATUSES)[number];
@@ -42,6 +51,11 @@ export interface Task {
   updatedAt: string;
   startedAt: string | null;
   completedAt: string | null;
+  stage: Stage | "correction" | null;
+  /** Rutas relativas a projects/<id>/; las carpetas terminan en "/". */
+  inputFiles: string[];
+  outputFiles: string[];
+  acceptanceCriteria: string[];
 }
 
 export interface Dependency {
@@ -52,7 +66,8 @@ export interface Dependency {
 
 export interface AgencyEvent {
   id: string;
-  projectId: string;
+  /** null en las revisiones generales de AgencyOS. */
+  projectId: string | null;
   taskId: string | null;
   agentId: string | null;
   type: EventType;
@@ -63,13 +78,43 @@ export interface AgencyEvent {
 
 export interface Review {
   id: string;
-  projectId: string;
+  scope: ReviewScope;
+  projectId: string | null;
   reviewer: string;
   status: ReviewStatus;
   verdict: Verdict | null;
   reportPath: string;
   createdAt: string;
   completedAt: string | null;
+  /** "recorded": cerrada con huellas del informe y del contenido revisado. */
+  evidence: "recorded" | "pending";
+}
+
+export interface Handoff {
+  id: string;
+  projectId: string;
+  taskId: string;
+  fromAgent: string;
+  toAgent: string;
+  objective: string;
+  inputFiles: string[];
+  outputFiles: string[];
+  dependencies: Dependency[];
+  acceptanceCriteria: string[];
+  summary: string;
+  /** Estado actual de la tarea; no se duplica. */
+  status: TaskStatus;
+  createdAt: string;
+}
+
+export interface Correction {
+  id: string;
+  projectId: string;
+  reviewId: string;
+  taskId: string;
+  cycle: number;
+  ownerAuthorized: boolean;
+  createdAt: string;
 }
 
 export class AgencyError extends Error {

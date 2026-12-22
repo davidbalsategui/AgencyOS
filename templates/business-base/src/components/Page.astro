@@ -1,0 +1,62 @@
+---
+// Composición de la página: la usan la portada y las vistas de demostración por dirección.
+import { DIRECTIONS } from "../config/directions.ts";
+import type { Direction, SectionId } from "../config/types.ts";
+import { site } from "../config/site.ts";
+import { content } from "../content/content.ts";
+import { UI } from "../content/ui.ts";
+import Base from "../layouts/Base.astro";
+import { visibleSections } from "../lib/sections.ts";
+import About from "./About.astro";
+import Benefits from "./Benefits.astro";
+import Contact from "./Contact.astro";
+import CtaBand from "./CtaBand.astro";
+import Faq from "./Faq.astro";
+import Footer from "./Footer.astro";
+import Gallery from "./Gallery.astro";
+import Header from "./Header.astro";
+import Hero from "./Hero.astro";
+import Pricing from "./Pricing.astro";
+import Services from "./Services.astro";
+import Testimonials from "./Testimonials.astro";
+
+interface Props { direction?: Direction }
+const { direction = site.direction } = Astro.props;
+const ui = UI[site.lang];
+const sections = visibleSections(site.sections, content);
+const NAV: SectionId[] = ["services", "about", "gallery", "pricing", "faq", "contact"];
+const links = sections.filter((s) => NAV.includes(s.id))
+  .map((s) => ({ href: `#${s.id}`, label: content[s.id]!.title }));
+---
+<Base config={site} direction={direction}>
+  <a class="skip-link" href="#content">{ui.skip}</a>
+  {site.demo && (
+    <aside class="demo-bar">
+      <p>{ui.demo}</p>
+      <nav aria-label={ui.directions}>
+        {Object.entries(DIRECTIONS).map(([id, d]) => (
+          <a href={`/demo/${id}/`} aria-current={id === direction ? "true" : undefined}>{d.label}</a>
+        ))}
+      </nav>
+    </aside>
+  )}
+  {site.header.enabled && <Header config={site} links={links} />}
+  <main id="content" tabindex="-1">
+    {!sections.some((s) => s.id === "hero") && <h1 class="visually-hidden">{site.business.name}</h1>}
+    {sections.map(({ id }) => {
+      switch (id) {
+        case "hero": return <Hero {...content.hero!} />;
+        case "services": return <Services {...content.services!} />;
+        case "about": return <About {...content.about!} />;
+        case "benefits": return <Benefits {...content.benefits!} />;
+        case "gallery": return <Gallery {...content.gallery!} />;
+        case "testimonials": return <Testimonials {...content.testimonials!} />;
+        case "pricing": return <Pricing {...content.pricing!} />;
+        case "faq": return <Faq {...content.faq!} />;
+        case "cta": return <CtaBand {...content.cta!} />;
+        case "contact": return <Contact {...content.contact!} config={site} />;
+      }
+    })}
+  </main>
+  {site.footer.enabled && <Footer config={site} />}
+</Base>

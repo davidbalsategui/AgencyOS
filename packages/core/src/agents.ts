@@ -1,6 +1,7 @@
 import registry from "@agencyos/shared/agents.json" with { type: "json" };
 import { all, type Context, one } from "./context.ts";
 import { getProject } from "./projects.ts";
+import { TASK_COLUMNS, toTask } from "./rows.ts";
 import { AgencyError, type EventOrigin, type Task } from "./types.ts";
 
 export type Agent = (typeof registry)[number];
@@ -39,12 +40,10 @@ export function agentStatus(ctx: Context, agentId: string, projectId?: string): 
   if (projectId) getProject(ctx, projectId);
   const scope = projectId ?? null;
 
-  const tasks = all<Task>(ctx,
-    `SELECT t.id, t.project_id AS projectId, t.title, t.description, t.status, t.priority, t.agent_id AS agentId,
-       t.created_at AS createdAt, t.updated_at AS updatedAt, t.started_at AS startedAt, t.completed_at AS completedAt
-     FROM tasks t JOIN projects p ON p.id = t.project_id
+  const tasks = all<Record<string, unknown>>(ctx,
+    `SELECT ${TASK_COLUMNS} FROM tasks t JOIN projects p ON p.id = t.project_id
      WHERE t.agent_id = ? AND (p.id = ? OR (? IS NULL AND p.status <> 'archived'))
-     ORDER BY t.updated_at DESC, t.rowid DESC`, agent.id, scope, scope);
+     ORDER BY t.updated_at DESC, t.rowid DESC`, agent.id, scope, scope).map(toTask);
   const last = one<{ createdAt: string; origin: EventOrigin }>(ctx,
     `SELECT created_at AS createdAt, origin FROM events
      WHERE agent_id = ? AND (? IS NULL OR project_id = ?) ORDER BY seq DESC LIMIT 1`, agent.id, scope, scope);

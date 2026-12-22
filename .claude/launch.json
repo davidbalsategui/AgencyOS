@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "business-base",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--prefix",
+        "templates/business-base"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "clinica-aurea",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--prefix",
+        "projects/clinica-aurea/website",
+        "--",
+        "--port",
+        "4322"
+      ],
+      "port": 4322
+    }
+  ]
+}

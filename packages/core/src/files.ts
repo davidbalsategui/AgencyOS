@@ -22,7 +22,9 @@ export function resolveInProject(root: string, projectId: string, path: string):
   const base = projectDir(root, projectId);
   const target = resolve(base, path);
   const reject = () => new AgencyError(`Ruta fuera del proyecto: "${path}"`);
-  if (isAbsolute(path) || path.includes(":") || !inside(base, target)) throw reject();
+  // Windows ignora puntos y espacios finales: "review.md." abriría "review.md".
+  const disguised = path.split(/[\\/]/).some((part) => part !== "." && part !== ".." && /[. ]$/.test(part));
+  if (isAbsolute(path) || path.includes(":") || disguised || !inside(base, target)) throw reject();
 
   if (existsSync(base)) {
     let existing = target;

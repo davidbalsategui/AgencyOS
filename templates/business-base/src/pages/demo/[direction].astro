@@ -1,0 +1,13 @@
+---
+// Solo en demo: la misma web en cada dirección visual. Desaparece con demo: false.
+import Page from "../../components/Page.astro";
+import { DIRECTIONS } from "../../config/directions.ts";
+import { site } from "../../config/site.ts";
+import type { Direction } from "../../config/types.ts";
+
+export function getStaticPaths() {
+  return site.demo ? Object.keys(DIRECTIONS).map((direction) => ({ params: { direction } })) : [];
+}
+const direction = Astro.params.direction as Direction;
+---
+<Page direction={direction} />

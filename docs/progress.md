@@ -1,15 +1,23 @@
 # Estado de AgencyOS
-- Modo ECO.
-- Última fase verificada: 04 (motor de tareas), 2026-12-22.
+- Modo STANDARD en fase 09.
+- Última fase: 09, demo ficticia `projects/clinica-aurea/website/` (vista: `npm run preview --prefix projects/clinica-aurea/website`).
 - Fases 01-02: workspaces npm, TypeScript; seis subagentes; registro de ocho en `packages/shared/agents.json`.
 - Fases 03-03.2: 12 skills en `.claude/skills/`; registro y procedencia en `packages/shared/skills.json`.
 - Fase 04: `packages/core` con `node:sqlite` (sin dependencias nuevas), migración v1, eventos, revisiones, agentes y CLI `npm run agency`.
 - La web del cliente es `projects/<id>/website/`; la base real es `data/agencyos.db` (fuera de Git).
-- Evidencia: `npm run check` 16/16 y tipos sin errores; CLI probada en PowerShell con carpeta temporal.
 - Skills: la sesión de fase 04 detecta las 12 (sin ejecutarlas).
-- Limitaciones: agentes y skills sin ejecutar; `webapp-testing` requiere Playwright Python (no instalado); Codex sin probar.
-- Limitaciones del núcleo: sin eventos para esperar, revisar o cancelar tarea ni para cambios de proyecto; sin CLI de revisiones; nada escribe aún eventos `observed`; Node 24 sin probar (verificado en 26.15.1).
+- Limitaciones: agentes y skills sin ejecutar; `webapp-testing` requiere Playwright Python (no instalado).
 - Observación: `local-seo` dice "antes de redactar" pero lista `copy.md` como entrada.
-- Git: dos commits locales (inicial; fases 03.2 y 04). Sin remotos.
+- Fase 05: migración v2, workflow por modos, traspasos, entregables, eventos completos, revisiones y correcciones por CLI; protocolo en README.
+- Limitaciones fase 05: no juzga calidad ni compila la web; una corrección no comprueba que cambiaran archivos; la protección de sobrescritura solo cubre el núcleo; `--owner` es declarativo; nada escribe eventos `observed`.
+- Fase 06: informe en `reviews/core.md`, correcciones en `reviews/resolution.md`; migración v3 con huellas de revisión.
+- Orion autorizó la fase 07; plantilla aprobada por el propietario.
+- Evidencia 09: `website check` correcto; 320–1920 px sin desbordes; menú, FAQ y formulario demo probados; noindex.
+- Agentes reales: Nova, Luna, Leo, Axel y Sage. Orion pendiente: solicitud creada en `projects/clinica-aurea/reviews/`.
+- Fotos Unsplash autorizadas (créditos en `src/assets/client/CREDITOS.md`); faltan fotos propias, equipo y textos legales para un cliente real.
+- No medido: Lighthouse, lector de pantalla, otros navegadores, móvil físico.
+- Pendiente no bloqueante: `docs/technical-debt.md`.
+- Git: dos commits locales; fases 05 y 06 sin commit. Sin remotos.
 - Bloqueos: ninguno.
-- Siguiente: Claude, prompts/05.md.
+- Ajustes del propietario aplicados (foto en móvil, galería, equipo, titular).
+- Siguiente: Codex, revisar la solicitud nueva de `clinica-aurea` y cerrar `r-eda98b8a` (obsoleta) con `BLOCKED` (prompts/10.md).

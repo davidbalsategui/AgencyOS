@@ -1,0 +1,14 @@
+---
+// Envoltura común: ancla, encabezado e introducción de todas las secciones.
+interface Props { id: string; title: string; intro?: string; tone?: "surface" | "primary" }
+const { id, title, intro, tone } = Astro.props;
+---
+<section id={id} class:list={["section", `section-${id}`, tone && `tone-${tone}`]} aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <header class="section-head">
+      <h2 id={`${id}-title`}>{title}</h2>
+      {intro && <p>{intro}</p>}
+    </header>
+    <slot />
+  </div>
+</section>

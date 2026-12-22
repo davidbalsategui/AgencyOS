@@ -1,0 +1,18 @@
+---
+import type { SiteConfig } from "../config/types.ts";
+import { UI } from "../content/ui.ts";
+const { config } = Astro.props as { config: SiteConfig };
+const { business, footer } = config;
+const ui = UI[config.lang];
+---
+<footer class="site-footer">
+  <div class="container">
+    <p class="brand">{business.name}</p>
+    <p>{business.sector}</p>
+    {business.social?.length && (
+      <ul aria-label={ui.social}>{business.social.map((s) => <li><a href={s.href} rel="noopener noreferrer">{s.label}</a></li>)}</ul>
+    )}
+    {footer.legal?.length ? <ul>{footer.legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul> : null}
+    {footer.note && <p>{footer.note}</p>}
+  </div>
+</footer>

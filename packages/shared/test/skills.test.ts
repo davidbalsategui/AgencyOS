@@ -21,7 +21,8 @@ test("cada SKILL.md tiene formato válido", () => {
     assert.match(skill.version, /^\d+\.\d+\.\d+$/);
     assert.equal(skill.path, `.claude/skills/${skill.id}/SKILL.md`);
     const text = readFileSync(new URL(skill.path, root), "utf8").replaceAll("\r\n", "\n");
-    const front = /^---\nname: (.+)\ndescription: "(.+)"\n---\n/.exec(text);
+    // Tras name y description pueden ir claves oficiales, p. ej. disable-model-invocation.
+    const front = /^---\nname: (.+)\ndescription: "(.+)"\n(?:[a-z-]+: .+\n)*---\n/.exec(text);
     assert.equal(front?.[1], skill.id);
     assert.equal(front?.[2], skill.description);
     for (const section of ["Entrada", "Pasos", "Salida", "Verificación"]) {

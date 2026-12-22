@@ -1,0 +1,13 @@
+---
+import { Image } from "astro:assets";
+import type { SectionContent } from "../config/types.ts";
+import Section from "./Section.astro";
+type Props = NonNullable<SectionContent["about"]>;
+const { title, intro, paragraphs, image } = Astro.props;
+---
+<Section id="about" title={title} intro={intro} tone="surface">
+  <div class:list={["split", !image && "single"]}>
+    <div class="prose">{paragraphs.map((p) => <p>{p}</p>)}</div>
+    {image && <Image class="media" src={image.src} alt={image.alt} widths={[400, 700, 1000]} sizes="(min-width: 48rem) 35rem, 100vw" />}
+  </div>
+</Section>

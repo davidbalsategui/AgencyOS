@@ -1,0 +1,27 @@
+---
+import { Picture } from "astro:assets";
+import type { SectionContent } from "../config/types.ts";
+import Button from "./Button.astro";
+type Props = NonNullable<SectionContent["hero"]>;
+const { title, intro, primary, secondary, image } = Astro.props;
+---
+<section id="hero" class="hero" aria-labelledby="hero-title">
+  <div class:list={["container", "hero-grid", !image && "no-image"]}>
+    <h1 id="hero-title">{title}</h1>
+    <div class="hero-lead">
+      {intro && <p>{intro}</p>}
+      {(primary || secondary) && (
+        <div class="actions">
+          {primary && <Button link={primary} />}
+          {secondary && <Button link={secondary} variant="quiet" />}
+        </div>
+      )}
+    </div>
+    {image && (
+      <figure class="hero-media">
+        <Picture src={image.src} alt={image.alt} formats={["avif", "webp"]} widths={[480, 800, 1200, 1600]}
+          sizes="(min-width: 64rem) 75rem, 100vw" loading="eager" fetchpriority="high" />
+      </figure>
+    )}
+  </div>
+</section>

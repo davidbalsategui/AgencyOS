@@ -1,0 +1,44 @@
+---
+import type { SectionContent, SiteConfig } from "../config/types.ts";
+import { UI } from "../content/ui.ts";
+import Section from "./Section.astro";
+type Props = NonNullable<SectionContent["contact"]> & { config: SiteConfig };
+const { title, intro, config } = Astro.props;
+const { business, form, demo } = config;
+const ui = UI[config.lang];
+const showForm = demo || Boolean(form?.action);
+const tel = business.phone?.replace(/[^+\d]/g, "");
+---
+<Section id="contact" title={title} intro={intro}>
+  <div class:list={["split", !showForm && "single"]}>
+    <dl class="contact-data">
+      {business.address && <><dt>{ui.address}</dt><dd><address>{business.address.street}<br />{business.address.postalCode} {business.address.city}</address></dd></>}
+      {business.phone && <><dt>{ui.phone}</dt><dd><a href={`tel:${tel}`}>{business.phone}</a></dd></>}
+      {business.email && <><dt>{ui.email}</dt><dd><a href={`mailto:${business.email}`}>{business.email}</a></dd></>}
+      {business.whatsapp && <><dt>{ui.whatsapp}</dt><dd><a href={`https://wa.me/${business.whatsapp}`} rel="noopener noreferrer">+{business.whatsapp}</a></dd></>}
+      {business.hours?.length && <><dt>{ui.hours}</dt>{business.hours.map((h) => <dd>{h.days}: {h.time}</dd>)}</>}
+    </dl>
+
+    {showForm && (
+      // En demo, method="dialog" fuera de un <dialog> no envía nada, con o sin JavaScript.
+      <form method={demo ? "dialog" : "post"} action={demo ? undefined : form?.action} data-demo={demo ? "" : undefined}>
+        <label>{ui.name}<input name="name" autocomplete={demo ? "off" : "name"} required /></label>
+        <label>{ui.contactField}<input name="contact" autocomplete={demo ? "off" : "email"} required /></label>
+        <label>{ui.message}<textarea name="message" rows="5" required></textarea></label>
+        {form?.privacy && <p class="detail"><a href={form.privacy.href}>{form.privacy.label}</a></p>}
+        <button class="button button-primary" type="submit">{ui.send}</button>
+        {demo && <p class="detail" role="status" data-message={ui.demoForm}>{ui.demo}</p>}
+      </form>
+    )}
+  </div>
+</Section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("form[data-demo]");
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const status = form.querySelector<HTMLElement>("[role=status]")!;
+    form.reset();
+    status.textContent = status.dataset.message!;
+  });
+</script>

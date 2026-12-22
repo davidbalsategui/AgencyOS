@@ -14,7 +14,8 @@
     "agency": "node packages/core/src/cli.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"apps/*/test/**/*.test.ts\" \"packages/*/test/**/*.test.ts\"",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "website": "node packages/website/src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { type Agency, AgencyError, openAgency, type Task } from "./index.ts";
 
@@ -18,12 +19,31 @@ const HELP = `Uso: npm run agency -- <grupo> <acción> [argumentos] [--json]
   task depend <tarea> <de-tarea> [--not-required]
   task undepend <tarea> <de-tarea>
 
+  workflow plan <proyecto> [--with <etapa>]... [--skip <etapa>]... [--premium]
+  workflow status <proyecto>
+  handoff create <tarea> --from <agente> [--to <agente>] --summary <texto>
+  handoff list <proyecto> · handoff show <traspaso>
+  deliverable check <tarea>
+  delivery approve <proyecto> --owner
+
+  review request <proyecto> | --agency [--scope <texto>]
+  review list <proyecto> | --agency
+  review show <revisión>
+  review report <revisión> <archivo>
+  review verdict <revisión> APPROVED|CHANGES_REQUIRED|BLOCKED
+  correction request <proyecto> --review <id> --summary <texto> [--agent axel] [--file <ruta>]... [--owner]
+  correction list <proyecto>
+
   agents status [<agente>] [--project <p>]
   activity [--project <p>] [--agent <a>] [--origin manual|test|observed] [--limit <n>]`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    with: { type: "string", multiple: true }, skip: { type: "string", multiple: true }, premium: { type: "boolean" },
+    from: { type: "string" }, to: { type: "string" }, summary: { type: "string" }, owner: { type: "boolean" },
+    agency: { type: "boolean" }, scope: { type: "string" }, review: { type: "string" },
+    file: { type: "string", multiple: true },
     id: { type: "string" }, mode: { type: "string" }, name: { type: "string" }, status: { type: "string" },
     all: { type: "boolean" }, description: { type: "string" }, priority: { type: "string" },
     agent: { type: "string" }, depends: { type: "string", multiple: true },
@@ -37,6 +57,25 @@ function arg(index: number, name: string): string {
   const value = positionals[index];
   if (value === undefined) throw new AgencyError(`Falta <${name}>. Usa --help.`);
   return value;
+}
+
+function required(value: string | undefined, name: string): string {
+  if (value === undefined) throw new AgencyError(`Falta --${name}. Usa --help.`);
+  return value;
+}
+
+function readInput(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    throw new AgencyError(`No se puede leer "${path}"`);
+  }
+}
+
+/** La del cliente o, con --agency, las generales: hay que elegir una. */
+function reviewTarget(): string | undefined {
+  if (values.agency && positionals[2]) throw new AgencyError("Indica un proyecto o --agency, no ambos");
+  return values.agency ? undefined : arg(2, "proyecto o --agency");
 }
 
 function print(data: unknown, lines: string[]): void {
@@ -103,6 +142,84 @@ function main(agency: Agency): void {
       agency.removeDependency(arg(2, "tarea"), arg(3, "de-tarea"));
       return showTask(agency.getTask(arg(2, "tarea")));
 
+    case "workflow plan": {
+      const tasks = agency.planWorkflow(arg(2, "proyecto"),
+        { include: values.with, skip: values.skip, premium: values.premium });
+      return print(tasks, tasks.map(taskLine));
+    }
+    case "workflow status": {
+      const status = agency.workflowStatus(arg(2, "proyecto"));
+      return print(status, [
+        ...status.tasks.map((t) => `${t.ready ? "*" : " "} ${(t.stage ?? "").padEnd(10)} ${taskLine(t)}`),
+        `Correcciones: ${status.correctionCycles}/2${status.awaitingOwnerApproval ? " · PENDIENTE DE APROBACIÓN DEL CEO" : ""}`,
+        ...(status.deliveryBlocker ? [`Entrega bloqueada: ${status.deliveryBlocker}`] : []),
+      ]);
+    }
+    case "handoff create":
+    case "handoff show": {
+      const h = action === "show" ? agency.getHandoff(arg(2, "traspaso")) : agency.createHandoff({
+        taskId: arg(2, "tarea"), fromAgent: required(values.from, "from"), toAgent: values.to,
+        summary: required(values.summary, "summary"),
+      });
+      return print(h, [
+        `${h.id}  ${h.fromAgent} → ${h.toAgent}  ${h.projectId}/${h.taskId}  ${h.status}`,
+        `Objetivo: ${h.objective}`,
+        `Resumen: ${h.summary}`,
+        `Entradas: ${h.inputFiles.join(", ") || "-"}`,
+        `Salidas: ${h.outputFiles.join(", ") || "-"}`,
+        `Dependencias: ${h.dependencies.map((d) => d.dependsOnId).join(", ") || "-"}`,
+        `Aceptación: ${h.acceptanceCriteria.join(" | ") || "-"}`,
+      ]);
+    }
+    case "handoff list": {
+      const list = agency.listHandoffs(arg(2, "proyecto"));
+      return print(list, list.map((h) => `${h.id}  ${h.fromAgent} → ${h.toAgent}  ${h.taskId}  ${h.status}  ${h.summary}`));
+    }
+    case "deliverable check": {
+      const checks = agency.checkDeliverables(arg(2, "tarea"));
+      if (checks.some((c) => c.problem)) process.exitCode = 1;
+      return print(checks, checks.map((c) => c.problem ?? `${c.path} correcto`));
+    }
+    case "delivery approve":
+      if (!values.owner) throw new AgencyError("La aprobación es del propietario: confírmala con --owner");
+      return showTask(agency.approveDelivery(arg(2, "proyecto")));
+
+    case "review request":
+    case "review show":
+    case "review report":
+    case "review verdict": {
+      const review =
+        action === "request" ? agency.requestReview({ projectId: reviewTarget(), scope: values.scope })
+        : action === "show" ? agency.getReview(arg(2, "revisión"))
+        : action === "report" ? agency.registerReport(arg(2, "revisión"), readInput(arg(3, "archivo")))
+        : agency.completeReview(arg(2, "revisión"), arg(3, "veredicto"));
+      const folder = review.projectId ? `projects/${review.projectId}/reviews/${review.id}` : `reviews/${review.id}`;
+      return print(review, [
+        `${review.id}  ${review.scope}  ${review.projectId ?? "AgencyOS"}  ${review.status}  ${review.verdict ?? "-"}  evidencia ${review.evidence}`,
+        `Solicitud: ${folder}/request.md`,
+        `Informe: ${folder}/report.md`,
+      ]);
+    }
+    case "review list": {
+      const list = agency.listReviews(reviewTarget());
+      return print(list, list.map((r) => `${r.id}  ${r.status.padEnd(11)}  ${r.verdict ?? "-"}  ${r.createdAt}`));
+    }
+    case "correction request": {
+      const reviewId = required(values.review, "review");
+      if (agency.getReview(reviewId).projectId !== arg(2, "proyecto")) {
+        throw new AgencyError("La revisión no pertenece a ese proyecto");
+      }
+      const c = agency.requestCorrection({
+        reviewId, summary: required(values.summary, "summary"), agentId: values.agent, files: values.file,
+        ownerApproved: values.owner,
+      });
+      return print(c, [`${c.id}  ciclo ${c.cycle}  tarea ${c.taskId}`]);
+    }
+    case "correction list": {
+      const list = agency.listCorrections(arg(2, "proyecto"));
+      return print(list, list.map((c) => `${c.id}  ciclo ${c.cycle}  revisión ${c.reviewId}  tarea ${c.taskId}`));
+    }
+
     case "agents status": {
       const ids = positionals[2] ? [positionals[2]] : agency.listAgents().map((a) => a.id);
       const list = ids.map((id) => agency.agentStatus(id, values.project));
@@ -117,7 +234,7 @@ function main(agency: Agency): void {
         limit: values.limit === undefined ? undefined : Number(values.limit),
       });
       return print(events, events.map((e) =>
-        `${e.createdAt}  ${e.origin.padEnd(8)}  ${e.type.padEnd(16)}  ${e.projectId}  ${e.agentId ?? "-"}  ${e.message}`));
+        `${e.createdAt}  ${e.origin.padEnd(8)}  ${e.type.padEnd(16)}  ${e.projectId ?? "AgencyOS"}  ${e.agentId ?? "-"}  ${e.message}`));
     }
     default:
       throw new AgencyError(`Comando desconocido: "${positionals.join(" ")}". Usa --help.`);

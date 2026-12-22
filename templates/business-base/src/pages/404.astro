@@ -1,0 +1,9 @@
+---
+import { site } from "../config/site.ts";
+import { UI } from "../content/ui.ts";
+import Base from "../layouts/Base.astro";
+const ui = UI[site.lang];
+---
+<Base config={site} direction={site.direction} title={ui.notFound}>
+  <main class="section container"><h1>{ui.notFound}</h1><p><a href="/">{ui.home}</a></p></main>
+</Base>

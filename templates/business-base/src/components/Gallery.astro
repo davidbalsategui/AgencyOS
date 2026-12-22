@@ -1,0 +1,19 @@
+---
+import { Image } from "astro:assets";
+import type { SectionContent } from "../config/types.ts";
+import Section from "./Section.astro";
+type Props = NonNullable<SectionContent["gallery"]>;
+const { title, intro, images } = Astro.props;
+---
+<Section id="gallery" title={title} intro={intro}>
+  <ul class="gallery">
+    {images.map((i) => (
+      <li>
+        <figure>
+          <Image class="media" src={i.src} alt={i.alt} widths={[400, 700, 1000]} sizes="(min-width: 48rem) 40rem, 100vw" />
+          {i.caption && <figcaption>{i.caption}</figcaption>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+</Section>

@@ -1,0 +1,18 @@
+---
+import type { SectionContent } from "../config/types.ts";
+import Section from "./Section.astro";
+type Props = NonNullable<SectionContent["pricing"]>;
+const { title, intro, items, note } = Astro.props;
+---
+<Section id="pricing" title={title} intro={intro} tone="surface">
+  <ul class="prices">
+    {items.map((p) => (
+      <li>
+        <h3>{p.name}</h3>
+        <p class="price">{p.price}</p>
+        {p.text && <p class="detail">{p.text}</p>}
+      </li>
+    ))}
+  </ul>
+  {note && <p class="detail">{note}</p>}
+</Section>

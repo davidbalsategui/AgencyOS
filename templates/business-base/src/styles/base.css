@@ -1,0 +1,38 @@
+/* Tokens comunes a las tres direcciones. Color, tipografía y radios llegan desde themeStyle(). */
+:root {
+  --step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --step-2: clamp(1.75rem, 1.45rem + 1.4vw, 2.75rem);
+  --step-3: clamp(2.375rem, 1.5rem + 4vw, 5.25rem);
+  --space-1: 0.5rem; --space-2: 1rem; --space-3: 1.5rem; --space-4: 2.5rem;
+  --space-5: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  --container: 75rem;
+  --gutter: clamp(1.125rem, 4vw, 3rem);
+  --transition: 160ms ease;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-background); color: var(--color-text); font: var(--step-0)/1.6 var(--font-body); }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: var(--display-leading); text-wrap: balance; overflow-wrap: anywhere; hyphens: manual; }
+h1 { font-size: var(--step-3); }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); line-height: 1.25; }
+p, figure, blockquote, dl, dd { margin: 0; }
+p { max-width: 65ch; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+address { font-style: normal; }
+a { color: inherit; text-underline-offset: 0.2em; }
+a:hover { color: var(--color-primary); }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.tone-primary :focus-visible { outline-color: var(--color-on-primary); }
+:target { scroll-margin-top: 1rem; }
+.container { width: min(var(--container), 100% - 2 * var(--gutter)); margin-inline: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: var(--space-2); top: -10rem; padding: var(--space-1) var(--space-2); background: var(--color-text); color: var(--color-background); z-index: 10; }
+.skip-link:focus { top: var(--space-2); color: var(--color-background); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

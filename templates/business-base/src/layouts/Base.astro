@@ -1,0 +1,39 @@
+---
+import "@fontsource-variable/bodoni-moda";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource/young-serif/400.css";
+import "../styles/base.css";
+import "../styles/components.css";
+import "../styles/directions.css";
+import type { Direction, SiteConfig } from "../config/types.ts";
+import { seoFor } from "../lib/seo.ts";
+import { themeStyle } from "../lib/theme.ts";
+
+interface Props { config: SiteConfig; direction: Direction; title?: string }
+const { config, direction, title } = Astro.props;
+const seo = seoFor(config, Astro.url.pathname);
+const pageTitle = title ?? seo.title;
+---
+<!doctype html>
+<html lang={config.lang} data-direction={direction} style={themeStyle(direction, config.theme)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="robots" content={seo.robots} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:locale" content={config.lang === "es" ? "es_ES" : "en_GB"} />
+    {seo.canonical && <link rel="canonical" href={seo.canonical} />}
+    {seo.canonical && <meta property="og:url" content={seo.canonical} />}
+    {seo.image && <meta property="og:image" content={seo.image} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {seo.jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(seo.jsonLd).replaceAll("<", "\\u003c")} />}
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body><slot /></body>
+</html>

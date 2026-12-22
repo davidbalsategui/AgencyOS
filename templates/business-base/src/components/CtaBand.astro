@@ -1,0 +1,10 @@
+---
+import type { SectionContent } from "../config/types.ts";
+import Button from "./Button.astro";
+import Section from "./Section.astro";
+type Props = NonNullable<SectionContent["cta"]>;
+const { title, intro, action } = Astro.props;
+---
+<Section id="cta" title={title} intro={intro} tone="primary">
+  <Button link={action} variant="secondary" />
+</Section>

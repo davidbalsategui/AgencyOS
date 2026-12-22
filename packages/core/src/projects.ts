@@ -83,9 +83,20 @@ export function updateProject(
         if (open) throw new AgencyError("No se puede completar un proyecto con tareas abiertas");
       }
     }
-    run(ctx, "UPDATE projects SET name = ?, mode = ?, status = ?, updated_at = ? WHERE id = ?",
-      name, mode, status, now(), id);
+    applyUpdate(ctx, project, { name, mode, status });
     return getProject(ctx, id);
+  });
+}
+
+/** Escribe los cambios y su evento; sin cambios no registra nada. Debe llamarse dentro de una transacción. */
+export function applyUpdate(ctx: Context, project: Project, next: Pick<Project, "name" | "mode" | "status">): void {
+  const changed = (["name", "mode", "status"] as const).filter((key) => next[key] !== project[key]);
+  if (!changed.length) return;
+  run(ctx, "UPDATE projects SET name = ?, mode = ?, status = ?, updated_at = ? WHERE id = ?",
+    next.name, next.mode, next.status, now(), project.id);
+  recordEvent(ctx, {
+    projectId: project.id, type: "project_updated",
+    message: `Proyecto actualizado: ${changed.map((key) => `${key}=${next[key]}`).join(", ")}`,
   });
 }
 
@@ -96,6 +107,7 @@ export function archiveProject(ctx: Context, id: string): Project {
       throw new AgencyError("Hay tareas en curso: complétalas, bloquéalas o cancélalas antes de archivar");
     }
     run(ctx, "UPDATE projects SET status = 'archived', updated_at = ? WHERE id = ?", now(), id);
+    recordEvent(ctx, { projectId: id, type: "project_archived", message: "Proyecto archivado" });
     return getProject(ctx, id);
   });
 }

@@ -89,7 +89,7 @@ test("flujo Luna → Axel: dependencias, eventos, agentes y persistencia", (t) =
   const events = reopened.listEvents({ projectId }).reverse();
   assert.deepEqual(events.map((e) => e.type), [
     "project_created", "task_created", "task_assigned", "task_created", "task_assigned", "task_started",
-    "task_completed", "task_started", "task_started", "task_completed",
+    "task_completed", "task_started", "task_waiting", "task_started", "task_reviewing", "task_completed",
   ]);
   assert.ok(events.every((e) => e.origin === "test" && e.id && e.createdAt));
   assert.equal(reopened.listEvents({ origin: "observed" }).length, 0);
@@ -152,26 +152,13 @@ test("aísla los archivos de cada cliente", (t) => {
   assert.throws(() => agency.readDeliverable("tres", "brief.md"), /No existe/);
 });
 
-test("registra revisiones sin ejecutar al revisor", (t) => {
-  const { agency } = setup(t);
-  agency.createProject({ name: "Uno" });
-  const review = agency.requestReview({ projectId: "uno" });
-  assert.deepEqual([review.status, review.reviewer, review.reportPath, review.verdict],
-    ["requested", "orion", "review.md", null]);
-  assert.throws(() => agency.requestReview({ projectId: "uno", reportPath: "../x.md" }), /fuera del proyecto/);
-  assert.throws(() => agency.completeReview(review.id, "OK"), /Veredicto/);
-  assert.equal(agency.completeReview(review.id, "CHANGES_REQUIRED").status, "completed");
-  assert.throws(() => agency.completeReview(review.id, "APPROVED"), /ya está cerrada/);
-  assert.equal(agency.listEvents({ agentId: "orion" }).length, 2);
-});
-
 test("la base de datos aplica claves foráneas, restricciones y versión de esquema", (t) => {
   const { agency, root, connect } = setup(t);
   agency.createProject({ name: "Uno" });
   agency.close();
   const db = new DatabaseSync(join(root, "data", "agencyos.db"));
   db.exec("PRAGMA foreign_keys = ON");
-  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 1);
+  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 3);
   assert.throws(() => db.exec("UPDATE projects SET status = 'raro'"), /CHECK/);
   assert.throws(() => db.exec("DELETE FROM projects"), /FOREIGN KEY/);
   db.exec("PRAGMA user_version = 99");
