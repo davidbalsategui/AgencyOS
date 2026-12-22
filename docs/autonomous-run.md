@@ -10,8 +10,9 @@ Rama local: `autonomous-run` (sin remotos, sin push).
 | 10 | PENDING_CODEX | Autocomprobación en 4 tamaños sin incidencias tras corregir el foco del campo fecha. `reviews/web-review-request.md`. |
 | 11 | TESTED | Panel en `apps/dashboard/` (build, typecheck, auditoría de 64 vistas y E2E). |
 | 12-13 | TESTED | Oficina PixiJS con 8 personajes; `scripts/check-office.mjs` 9/9, capturas en `reviews/captures/dashboard/`. |
-| 14 | IN_PROGRESS | Adaptador e instalador probados con entradas sintéticas. |
-| 15-17 | PENDING | |
+| 14 | TESTED (parcial) | Hooks: en una ejecución real se registraron SessionStart y SessionEnd. Subagentes sin verificar (CLI sin sesión iniciada). Sin instalar: `npm run hooks -- install`. |
+| 15 | TESTED | `scripts/e2e-dashboard.mjs` 11/11 y prueba integral del núcleo (58/58). |
+| 16-17 | PENDING | |
 
 ## Siguiente acción
 Núcleo (clientes, revisión obsoleta) y fase 11.

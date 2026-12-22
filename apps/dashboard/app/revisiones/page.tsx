@@ -12,6 +12,7 @@ export default async function Reviews() {
   const data = withAgency((agency) => {
     const projects = agency.listProjects({ includeArchived: true });
     return {
+      names: new Map(projects.map((p) => [p.id, p.name])),
       active: projects.filter((p) => p.status !== "archived"),
       reviews: pendingReviews(agency).map((r) => ({ ...r, stale: r.status !== "completed" && agency.reviewIsStale(r.id) })),
       corrections: projects.flatMap((p) => agency.listCorrections(p.id)
@@ -34,7 +35,7 @@ export default async function Reviews() {
               {list.map((r) => (
                 <li key={r.id} className="p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Link className="link font-medium" href={`/revisiones/${r.id}`}>{r.id} · {r.projectId ?? "AgencyOS"}</Link>
+                    <Link className="link font-medium" href={`/revisiones/${r.id}`}>{r.projectId ? data.names.get(r.projectId) : "AgencyOS"} · {r.id}</Link>
                     <Status value={reviewState(r)} />
                   </div>
                   <p className="mt-1 text-sm text-muted">
