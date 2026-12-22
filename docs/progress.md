@@ -1,15 +1,15 @@
 # Estado de AgencyOS
 - Modo ECO.
-- Última fase verificada: 03.1 (compatibilidad agentes/skills), 2026-12-22.
-- Fase 01: workspaces npm, TypeScript, `@agencyos/core`, README, .gitignore.
-- Fase 02: seis subagentes en `.claude/agents/`; registro de ocho en `packages/shared/agents.json`.
-- Fase 03: ocho skills en `.claude/skills/`; registro en `packages/shared/skills.json`; test `skills.test.ts`.
-- Fase 03.1: la sesión lista 6 subagentes y 8 skills; registros y archivos coinciden; sin precarga.
-- Corregido: la web del cliente es `projects/<id>/website/` (antes `site/`).
-- Evidencia: `npm run check` 6/6.
-- Error de fase 03: `ls projects` sobre carpeta inexistente (exit 2); inocuo, sin cambios necesarios.
-- Limitaciones: agentes y skills sin ejecutar; sin parser YAML completo; avatares solo como referencia; Codex sin probar.
+- Última fase verificada: 04 (motor de tareas), 2026-12-22.
+- Fases 01-02: workspaces npm, TypeScript; seis subagentes; registro de ocho en `packages/shared/agents.json`.
+- Fases 03-03.2: 12 skills en `.claude/skills/`; registro y procedencia en `packages/shared/skills.json`.
+- Fase 04: `packages/core` con `node:sqlite` (sin dependencias nuevas), migración v1, eventos, revisiones, agentes y CLI `npm run agency`.
+- La web del cliente es `projects/<id>/website/`; la base real es `data/agencyos.db` (fuera de Git).
+- Evidencia: `npm run check` 16/16 y tipos sin errores; CLI probada en PowerShell con carpeta temporal.
+- Skills: la sesión de fase 04 detecta las 12 (sin ejecutarlas).
+- Limitaciones: agentes y skills sin ejecutar; `webapp-testing` requiere Playwright Python (no instalado); Codex sin probar.
+- Limitaciones del núcleo: sin eventos para esperar, revisar o cancelar tarea ni para cambios de proyecto; sin CLI de revisiones; nada escribe aún eventos `observed`; Node 24 sin probar (verificado en 26.15.1).
 - Observación: `local-seo` dice "antes de redactar" pero lista `copy.md` como entrada.
-- Git: primer commit local como punto de recuperación. Sin remotos ni push.
+- Git: dos commits locales (inicial; fases 03.2 y 04). Sin remotos.
 - Bloqueos: ninguno.
-- Siguiente: Claude, prompts/04.md.
+- Siguiente: Claude, prompts/05.md.

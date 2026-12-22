@@ -8,17 +8,17 @@ const root = new URL("../../../", import.meta.url);
 
 test("el registro de skills coincide con las carpetas y los agentes", () => {
   const ids = skills.map((s) => s.id);
-  assert.equal(new Set(ids).size, 8);
+  assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(readdirSync(new URL(".claude/skills/", root)).sort(), [...ids].sort());
   for (const skill of skills) {
     assert.ok(agents.some((a) => a.id === skill.agent), `${skill.id}: agente desconocido`);
     assert.ok(skill.name && skill.category && skill.origin);
-    assert.match(skill.version, /^\d+\.\d+\.\d+$/);
   }
 });
 
 test("cada SKILL.md tiene formato válido", () => {
-  for (const skill of skills) {
+  for (const skill of skills.filter((s) => s.origin === "local")) {
+    assert.match(skill.version, /^\d+\.\d+\.\d+$/);
     assert.equal(skill.path, `.claude/skills/${skill.id}/SKILL.md`);
     const text = readFileSync(new URL(skill.path, root), "utf8").replaceAll("\r\n", "\n");
     const front = /^---\nname: (.+)\ndescription: "(.+)"\n---\n/.exec(text);
@@ -28,5 +28,19 @@ test("cada SKILL.md tiene formato válido", () => {
       assert.ok(text.includes(`\n## ${section}\n`), `${skill.id}: falta ${section}`);
     }
     assert.ok(text.trimEnd().split("\n").length <= 45, `${skill.id}: más de 45 líneas`);
+  }
+});
+
+test("cada skill externa conserva procedencia y licencia", () => {
+  const external = skills.filter((s) => s.origin !== "local");
+  assert.ok(external.length <= 4);
+  for (const skill of external) {
+    assert.equal(skill.path, `.claude/skills/${skill.id}/SKILL.md`);
+    const text = readFileSync(new URL(skill.path, root), "utf8").replaceAll("\r\n", "\n");
+    assert.match(text, new RegExp(`^---\\nname: ${skill.id}\\n`));
+    assert.match(skill.commit ?? "", /^[0-9a-f]{40}$/);
+    assert.ok(skill.license);
+    const files = readdirSync(new URL(`.claude/skills/${skill.id}/`, root));
+    assert.ok(files.some((f) => f.startsWith("LICENSE")), `${skill.id}: falta licencia`);
   }
 });

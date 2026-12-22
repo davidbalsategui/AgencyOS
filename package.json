@@ -11,6 +11,7 @@
     "packages/*"
   ],
   "scripts": {
+    "agency": "node packages/core/src/cli.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"apps/*/test/**/*.test.ts\" \"packages/*/test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test"
