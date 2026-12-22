@@ -81,6 +81,6 @@ export function requestWebsiteReview(agency: Agency, projectId: string, build: B
   if (pending.length) throw new AgencyError(`Quedan tareas pendientes: ${pending.map((t) => t.stage).join(", ")}`);
   const problems = checkWebsite(agency, projectId, build);
   if (problems.length) throw new AgencyError(`La web no pasa la validación:\n- ${problems.join("\n- ")}`);
-  const open = agency.listReviews(projectId).find((r) => r.status !== "completed");
+  const open = agency.listReviews(projectId).find((r) => r.status !== "completed" && !agency.reviewIsStale(r.id));
   return open ?? agency.requestReview({ projectId, scope: "Web del cliente: criterios del brief, accesibilidad, contenido y licencias." });
 }

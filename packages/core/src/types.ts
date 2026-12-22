@@ -11,6 +11,9 @@ export const EVENT_TYPES = [
   "correction_requested", "correction_limit_reached",
 ] as const;
 export const EVENT_ORIGINS = ["manual", "test", "observed"] as const;
+export const OBSERVATION_KINDS = [
+  "session_start", "session_end", "subagent_start", "subagent_stop", "tool_start", "tool_end", "stop",
+] as const;
 export const REVIEW_STATUSES = ["requested", "in_progress", "completed"] as const;
 export const VERDICTS = ["APPROVED", "CHANGES_REQUIRED", "BLOCKED"] as const;
 
@@ -37,6 +40,35 @@ export interface Project {
   status: ProjectStatus;
   createdAt: string;
   updatedAt: string;
+  clientId: string | null;
+}
+
+export interface Client {
+  id: string;
+  name: string;
+  sector: string | null;
+  createdAt: string;
+  projects: number;
+}
+
+export interface Observation {
+  id: number;
+  sessionId: string;
+  agentRef: string | null;
+  agentType: string | null;
+  agentId: string | null;
+  kind: (typeof OBSERVATION_KINDS)[number];
+  tool: string | null;
+  model: string | null;
+  at: string;
+}
+
+export interface LiveActivity {
+  agentId: string;
+  active: boolean;
+  tool: string | null;
+  since: string;
+  sessionId: string;
 }
 
 export interface Task {

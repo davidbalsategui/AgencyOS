@@ -158,7 +158,7 @@ test("la base de datos aplica claves foráneas, restricciones y versión de esqu
   agency.close();
   const db = new DatabaseSync(join(root, "data", "agencyos.db"));
   db.exec("PRAGMA foreign_keys = ON");
-  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 3);
+  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 4);
   assert.throws(() => db.exec("UPDATE projects SET status = 'raro'"), /CHECK/);
   assert.throws(() => db.exec("DELETE FROM projects"), /FOREIGN KEY/);
   db.exec("PRAGMA user_version = 99");

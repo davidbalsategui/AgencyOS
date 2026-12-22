@@ -157,6 +157,29 @@ export const MIGRATIONS: string[] = [
     WHERE report_path <> 'reviews/' || id || '/report.md';
   UPDATE reviews SET completed_order = rowid WHERE status = 'completed';
   `,
+  // v4: clientes y actividad observada. Solo añade tablas y una columna opcional.
+  `
+  CREATE TABLE clients (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    sector TEXT,
+    created_at TEXT NOT NULL
+  ) STRICT;
+  ALTER TABLE projects ADD COLUMN client_id TEXT REFERENCES clients(id);
+  CREATE TABLE observations (
+    id INTEGER PRIMARY KEY,
+    session_id TEXT NOT NULL,
+    agent_ref TEXT,
+    agent_type TEXT,
+    agent_id TEXT,
+    kind TEXT NOT NULL,
+    tool TEXT,
+    model TEXT,
+    at TEXT NOT NULL,
+    dedupe TEXT NOT NULL UNIQUE
+  ) STRICT;
+  CREATE INDEX observations_at ON observations(at);
+  `,
 ];
 
 export function openDatabase(file: string): DatabaseSync {

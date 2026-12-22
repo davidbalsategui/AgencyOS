@@ -97,6 +97,14 @@ export function requestReview(
   });
 }
 
+/** El contenido ya no es el que se pidió revisar: esa solicitud no puede aprobarse. */
+export function reviewIsStale(ctx: Context, id: string): boolean {
+  const review = getReview(ctx, id);
+  if (!review.projectId) return false;
+  const [row] = all<{ hash: string | null }>(ctx, "SELECT content_hash AS hash FROM reviews WHERE id = ?", id);
+  return row?.hash !== contentHash(ctx.root, review.projectId);
+}
+
 function openReview(ctx: Context, id: string): Review {
   const review = getReview(ctx, id);
   if (review.projectId) assertOpen(ctx, review.projectId);

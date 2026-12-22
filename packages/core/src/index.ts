@@ -1,3 +1,5 @@
+import * as clients from "./clients.ts";
+import * as observations from "./observations.ts";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listEvents } from "./activity.ts";
@@ -71,6 +73,11 @@ export function openAgency(options: AgencyOptions = {}) {
     ...bind(ctx, { requestCorrection: corrections.requestCorrection, listCorrections: corrections.listCorrections }),
     ...bind(ctx, { listEvents, agentStatus }),
     root,
+    ...bind(ctx, {
+      createClient: clients.createClient, listClients: clients.listClients, assignClient: clients.assignClient,
+      recordObservation: observations.recordObservation, listObservations: observations.listObservations,
+      liveActivity: observations.liveActivity, reviewIsStale: reviews.reviewIsStale,
+    }),
     listAgents,
     checkDeliverables: (taskId: string) => {
       const task = tasks.getTask(ctx, taskId);

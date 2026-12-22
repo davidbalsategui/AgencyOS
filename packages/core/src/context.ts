@@ -19,8 +19,8 @@ export function one<T>(ctx: Context, sql: string, ...params: SQLInputValue[]): T
   return all<T>(ctx, sql, ...params)[0];
 }
 
-export function run(ctx: Context, sql: string, ...params: SQLInputValue[]): void {
-  ctx.db.prepare(sql).run(...params);
+export function run(ctx: Context, sql: string, ...params: SQLInputValue[]) {
+  return ctx.db.prepare(sql).run(...params);
 }
 
 export function recordEvent(

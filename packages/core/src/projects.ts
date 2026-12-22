@@ -17,7 +17,8 @@ const TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
   archived: [],
 };
 
-const SELECT = `SELECT id, name, mode, status, created_at AS createdAt, updated_at AS updatedAt FROM projects`;
+const SELECT = `SELECT id, name, mode, status, created_at AS createdAt, updated_at AS updatedAt,
+  client_id AS clientId FROM projects`;
 
 export interface ProjectProgress {
   project: Project;
@@ -26,6 +27,8 @@ export interface ProjectProgress {
   /** Tareas completadas sobre las no canceladas. */
   percent: number;
 }
+
+import { assertClient } from "./clients.ts";
 
 const slug = (name: string): string =>
   name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 63)
@@ -48,7 +51,7 @@ export function listProjects(ctx: Context, options: { includeArchived?: boolean 
   return all<Project>(ctx, `${SELECT} ${where} ORDER BY created_at, id`);
 }
 
-export function createProject(ctx: Context, input: { name: string; id?: string; mode?: string }): Project {
+export function createProject(ctx: Context, input: { name: string; id?: string; mode?: string; clientId?: string }): Project {
   const name = text(input.name, "El nombre", 120);
   const id = assertId(input.id ?? slug(name), "Proyecto");
   const mode = oneOf(input.mode ?? "eco", PROJECT_MODES, "Modo");
@@ -59,7 +62,9 @@ export function createProject(ctx: Context, input: { name: string; id?: string; 
     // Una carpeta sin registro puede contener datos de otro cliente: no se reutiliza.
     if (existsSync(dir)) throw new AgencyError(`La carpeta projects/${id}/ ya existe y no está registrada`);
     const at = now();
-    run(ctx, "INSERT INTO projects VALUES (?, ?, ?, 'draft', ?, ?)", id, name, mode, at, at);
+    const clientId = input.clientId ? assertClient(ctx, input.clientId) : null;
+    run(ctx, `INSERT INTO projects (id, name, mode, status, created_at, updated_at, client_id)
+      VALUES (?, ?, ?, 'draft', ?, ?, ?)`, id, name, mode, at, at, clientId);
     recordEvent(ctx, { projectId: id, type: "project_created", message: `Proyecto creado: ${name}` });
     mkdirSync(dir, { recursive: true });
     return getProject(ctx, id);
