@@ -1,23 +1,16 @@
 # Estado de AgencyOS
-- Modo STANDARD en fase 09.
-- Última fase: 09, demo ficticia `projects/clinica-aurea/website/` (vista: `npm run preview --prefix projects/clinica-aurea/website`).
-- Fases 01-02: workspaces npm, TypeScript; seis subagentes; registro de ocho en `packages/shared/agents.json`.
-- Fases 03-03.2: 12 skills en `.claude/skills/`; registro y procedencia en `packages/shared/skills.json`.
-- Fase 04: `packages/core` con `node:sqlite` (sin dependencias nuevas), migración v1, eventos, revisiones, agentes y CLI `npm run agency`.
-- La web del cliente es `projects/<id>/website/`; la base real es `data/agencyos.db` (fuera de Git).
-- Skills: la sesión de fase 04 detecta las 12 (sin ejecutarlas).
-- Limitaciones: agentes y skills sin ejecutar; `webapp-testing` requiere Playwright Python (no instalado).
-- Observación: `local-seo` dice "antes de redactar" pero lista `copy.md` como entrada.
-- Fase 05: migración v2, workflow por modos, traspasos, entregables, eventos completos, revisiones y correcciones por CLI; protocolo en README.
-- Limitaciones fase 05: no juzga calidad ni compila la web; una corrección no comprueba que cambiaran archivos; la protección de sobrescritura solo cubre el núcleo; `--owner` es declarativo; nada escribe eventos `observed`.
-- Fase 06: informe en `reviews/core.md`, correcciones en `reviews/resolution.md`; migración v3 con huellas de revisión.
-- Orion autorizó la fase 07; plantilla aprobada por el propietario.
-- Evidencia 09: `website check` correcto; 320–1920 px sin desbordes; menú, FAQ y formulario demo probados; noindex.
-- Agentes reales: Nova, Luna, Leo, Axel y Sage. Orion pendiente: solicitud creada en `projects/clinica-aurea/reviews/`.
-- Fotos Unsplash autorizadas (créditos en `src/assets/client/CREDITOS.md`); faltan fotos propias, equipo y textos legales para un cliente real.
+- Modo STANDARD. Ejecución autónoma terminada el 22-12-2026; detalle en `docs/FINAL-STATUS.md`.
+- Fases 01-04: workspaces, agentes, 13 skills, núcleo `node:sqlite` y CLI.
+- Fase 05: workflow, traspasos, entregables, revisiones y correcciones.
+- Fase 06: auditada por Orion y corregida; fase 07: plantilla `templates/business-base/` aprobada.
+- Fase 08: `packages/website` y `/create-website`.
+- Fase 09: demo ficticia `projects/clinica-aurea/website/` (noindex).
+- Fase 10: preparada, pendiente de Codex (`r-c4856956`; `r-eda98b8a` y `r-1eb95afe` obsoletas).
+- Fase 11: panel `apps/dashboard/`; 12-13: oficina PixiJS y personajes.
+- Fase 14: `packages/monitor`; en vivo solo SessionStart/End; hooks sin instalar.
+- Fases 15-17: prueba integral, optimización, guía `docs/QUICKSTART.md` y `scripts/start.ps1`.
+- Evidencia: `npm run check` 59/59, e2e 11/11, oficina 10/10, auditorías sin incidencias.
 - No medido: Lighthouse, lector de pantalla, otros navegadores, móvil físico.
 - Pendiente no bloqueante: `docs/technical-debt.md`.
-- Git: dos commits locales; fases 05 y 06 sin commit. Sin remotos.
-- Bloqueos: ninguno.
-- Ajustes del propietario aplicados (foto en móvil, galería, equipo, titular).
-- Siguiente: Codex, revisar la solicitud nueva de `clinica-aurea` y cerrar `r-eda98b8a` (obsoleta) con `BLOCKED` (prompts/10.md).
+- Git: rama `autonomous-run`, commits locales, sin remotos.
+- Siguiente: Codex 16 con `reviews/final-review-request.md` y revisión de la web (prompts/10.md).

@@ -12,7 +12,8 @@ Rama local: `autonomous-run` (sin remotos, sin push).
 | 12-13 | TESTED | Oficina PixiJS con 8 personajes; `scripts/check-office.mjs` 9/9, capturas en `reviews/captures/dashboard/`. |
 | 14 | TESTED (parcial) | Hooks: en una ejecución real se registraron SessionStart y SessionEnd. Subagentes sin verificar (CLI sin sesión iniciada). Sin instalar: `npm run hooks -- install`. |
 | 15 | TESTED | `scripts/e2e-dashboard.mjs` 11/11 y prueba integral del núcleo (58/58). |
-| 16-17 | PENDING | |
+| 16 | PENDING_CODEX | Optimizaciones probadas; `reviews/final-review-request.md`. |
+| 17 | TESTED | README, QUICKSTART, `start.ps1`, FINAL-STATUS; clon limpio correcto. |
 
 ## Siguiente acción
-Núcleo (clientes, revisión obsoleta) y fase 11.
+Ejecución terminada. Ver `docs/FINAL-STATUS.md`.
