@@ -65,7 +65,7 @@ npm run agency -- correction request <p> --review <revisión> --summary "qué co
 npm run agency -- correction list <p>
 ```
 
-Etapas: brief (Atlas) → estrategia (Nova) → diseño (Luna) y copy (Leo) → frontend (Axel) → backend (Kai, solo con `--with backend`) y SEO (Sage) → revisión (Orion) → correcciones → entrega.
+Etapas: brief (Atlas) → estrategia (Nova) → diseño (Luna) → copy (Leo) → SEO (Sage) → frontend (Axel) → backend (Kai, solo con `--with backend`) → revisión (Orion) → correcciones → entrega.
 
 | Modo | Etapas por defecto |
 | --- | --- |
@@ -74,6 +74,10 @@ Etapas: brief (Atlas) → estrategia (Nova) → diseño (Luna) y copy (Leo) → 
 | premium | como standard, con más criterios y entregables más completos; exige `--premium` |
 
 La revisión y la entrega no se pueden omitir. Al omitir otra etapa, sus dependencias se enlazan con las anteriores y su archivo solo se usa si ya existe.
+
+Una tarea no se inicia sin sus archivos de entrada, ni mientras otro agente tenga en curso una que escriba los
+mismos archivos. Una corrección no puede completarse sin cambiar nada: si no procede, cancélala y pide otra
+revisión.
 
 Recorrido: `project create` → `workflow plan` → por cada tarea lista (`*` en `workflow status`): `handoff create`, `task start`, escribir el entregable, `task complete` → `review request`, informe y veredicto → correcciones si hacen falta → `task review` en la entrega → `delivery approve --owner`. Nada se publica ni se ejecuta automáticamente.
 

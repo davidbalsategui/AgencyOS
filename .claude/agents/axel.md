@@ -19,7 +19,7 @@ model: sonnet
 - No delegues, no publiques ni simules conversaciones.
 
 ## Entradas
-design.md, copy.md, seo.md y el código existente.
+brief.md, el código existente y, si existen, design.md, copy.md y seo.md.
 
 ## Entregable
 Código en projects/<id>/website/ y notas de cómo comprobarlo.

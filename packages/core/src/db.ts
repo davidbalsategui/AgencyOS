@@ -180,6 +180,10 @@ export const MIGRATIONS: string[] = [
   ) STRICT;
   CREATE INDEX observations_at ON observations(at);
   `,
+  // v5: huella de partida de cada corrección, para exigir que cambie algo.
+  `
+  ALTER TABLE corrections ADD COLUMN baseline_hash TEXT;
+  `,
 ];
 
 export function openDatabase(file: string): DatabaseSync {

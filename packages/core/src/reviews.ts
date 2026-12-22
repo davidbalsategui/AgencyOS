@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { findAgent } from "./agents.ts";
 import { all, type Context, newId, now, one, recordEvent, run } from "./context.ts";
@@ -117,13 +117,33 @@ export function registerReport(ctx: Context, id: string, content: string): Revie
   if (!/^#{1,6}\s+\S/m.test(content) || content.replace(/\s+/g, "").length < 40) {
     throw new AgencyError("El informe está vacío o no tiene título y contenido");
   }
-  return transaction(ctx.db, () => {
+  return restoringOnError((keep) => transaction(ctx.db, () => {
     const review = openReview(ctx, id);
+    keep(reviewFile(ctx, review, "report.md"));
+    if (review.projectId) keep(resolveInProject(ctx.root, review.projectId, "review.md"));
     write(reviewFile(ctx, review, "report.md"), content);
     if (review.projectId) writeDeliverable(ctx.root, review.projectId, "review.md", content);
     run(ctx, "UPDATE reviews SET status = 'in_progress', report_hash = ? WHERE id = ?", hashOf(content), id);
     return getReview(ctx, id);
-  });
+  }));
+}
+
+/** Deshace los archivos escritos si algo falla, incluida la confirmación en la base. */
+function restoringOnError<T>(work: (keep: (file: string) => void) => T): T {
+  const before = new Map<string, Buffer | null>();
+  const keep = (file: string) => {
+    if (!existsSync(file)) before.set(file, null);
+    else if (statSync(file).isFile()) before.set(file, readFileSync(file));
+  };
+  try {
+    return work(keep);
+  } catch (error) {
+    for (const [file, content] of before) {
+      if (content === null) rmSync(file, { force: true });
+      else writeFileSync(file, content);
+    }
+    throw error;
+  }
 }
 
 export function completeReview(ctx: Context, id: string, verdict: string): Review {

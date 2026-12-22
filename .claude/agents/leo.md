@@ -18,7 +18,7 @@ model: haiku
 - No delegues, no publiques ni simules conversaciones.
 
 ## Entradas
-strategy.md, la estructura de design.md y, si existe, seo.md.
+brief.md y, si existen, strategy.md y la estructura de design.md.
 
 ## Entregable
 projects/<id>/copy.md: textos ordenados por página y sección.

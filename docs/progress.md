@@ -9,8 +9,8 @@
 - Fase 11: panel `apps/dashboard/`; 12-13: oficina PixiJS y personajes.
 - Fase 14: `packages/monitor`; hooks instalados; verificados en vivo con Nova.
 - Fases 15-17: prueba integral, optimización, guía `docs/QUICKSTART.md` y `scripts/start.ps1`.
-- Evidencia: `npm run check` 60/60, e2e 11/11, oficina 10/10, auditorías sin incidencias.
+- Evidencia: `npm run check` 65/65, e2e 11/11, oficina 10/10, auditorías sin incidencias.
 - No medido: Lighthouse, lector de pantalla, otros navegadores, móvil físico.
-- Pendiente no bloqueante: `docs/technical-debt.md`.
+- Deuda M01–M04 y M06 corregida (migración v5), sin reverificar. Resto: `docs/technical-debt.md`.
 - Git: rama `autonomous-run`, commits locales, sin remotos.
 - Siguiente: Codex 16 (`r-39962062`, `reviews/final-review-request.md`) y revisión de la web (prompts/10.md).

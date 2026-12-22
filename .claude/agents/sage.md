@@ -18,7 +18,7 @@ model: haiku
 - No delegues, no publiques ni simules conversaciones.
 
 ## Entradas
-strategy.md, copy.md y la web si existe.
+brief.md y, si existen, strategy.md, copy.md y la web.
 
 ## Entregable
 projects/<id>/seo.md: búsquedas locales, títulos, descripciones, esquema y recomendaciones priorizadas.

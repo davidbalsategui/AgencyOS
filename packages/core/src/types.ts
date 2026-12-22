@@ -19,7 +19,7 @@ export const VERDICTS = ["APPROVED", "CHANGES_REQUIRED", "BLOCKED"] as const;
 
 export const REVIEW_SCOPES = ["client", "agency"] as const;
 export const STAGES = [
-  "brief", "strategy", "design", "copy", "frontend", "backend", "seo", "review", "delivery",
+  "brief", "strategy", "design", "copy", "seo", "frontend", "backend", "review", "delivery",
 ] as const;
 
 export type ReviewScope = (typeof REVIEW_SCOPES)[number];

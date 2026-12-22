@@ -1,5 +1,6 @@
 import { all, type Context, newId, now, one, recordEvent, run } from "./context.ts";
 import { transaction } from "./db.ts";
+import { pathsHash } from "./evidence.ts";
 import { assertOpen, getProject } from "./projects.ts";
 import { getReview } from "./reviews.ts";
 import { insertTask } from "./tasks.ts";
@@ -66,8 +67,10 @@ export function requestCorrection(ctx: Context, input: NewCorrection): Correctio
       acceptanceCriteria: ["Resuelve los fallos del informe sin cambios ajenos; requiere una nueva revisión."],
     });
     const id = newId("c");
-    run(ctx, "INSERT INTO corrections VALUES (?, ?, ?, ?, ?, ?, ?)",
-      id, project.id, review.id, task.id, cycle, Number(cycle > MAX_AUTOMATIC_CYCLES), now());
+    run(ctx, `INSERT INTO corrections (id, project_id, review_id, task_id, cycle, owner_authorized, created_at, baseline_hash)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      id, project.id, review.id, task.id, cycle, Number(cycle > MAX_AUTOMATIC_CYCLES), now(),
+      pathsHash(ctx.root, project.id, task.outputFiles));
     recordEvent(ctx, {
       projectId: project.id, taskId: task.id, agentId, type: "correction_requested",
       message: `Corrección ${cycle} de la revisión ${review.id}`,

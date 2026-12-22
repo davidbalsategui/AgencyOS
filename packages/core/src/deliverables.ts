@@ -68,7 +68,15 @@ export function assertMayWrite(
      WHERE t.project_id = ? AND t.agent_id IS NOT NULL AND t.status <> 'cancelled'`, projectId)
     .filter((o) => (o.path.endsWith("/") ? rel.startsWith(o.path.toLowerCase()) : rel === o.path.toLowerCase()))
     .map((o) => o.agentId);
-  if (owners.length && !owners.includes(options.agentId ?? "")) {
-    throw new AgencyError(`"${path}" pertenece a ${[...new Set(owners)].join(", ")}: se necesita autorización`);
+  const unique = [...new Set(owners)];
+  if (unique.length && !unique.includes(options.agentId ?? "")) {
+    throw new AgencyError(`"${path}" pertenece a ${unique.join(", ")}: se necesita autorización`);
+  }
+  // Si varios agentes comparten el archivo, solo lo cambia quien tenga la tarea en curso.
+  if (unique.length > 1 && !all<{ path: string }>(ctx,
+    `SELECT f.value AS path FROM tasks t, json_each(t.output_files) f
+     WHERE t.project_id = ? AND t.agent_id = ? AND t.status = 'working'`, projectId, options.agentId!)
+    .some((o) => (o.path.endsWith("/") ? rel.startsWith(o.path.toLowerCase()) : rel === o.path.toLowerCase()))) {
+    throw new AgencyError(`"${path}" lo comparten ${unique.join(", ")}: ${options.agentId} necesita una tarea en curso o autorización`);
   }
 }

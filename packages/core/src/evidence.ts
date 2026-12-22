@@ -1,6 +1,6 @@
 // Huellas que ligan una aprobación al contenido y al informe exactos que se revisaron.
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { all, type Context } from "./context.ts";
 import { deliverableProblem } from "./deliverables.ts";
 import { resolveInProject } from "./files.ts";
@@ -15,7 +15,10 @@ export const hashOf = (content: string | Buffer): string => createHash("sha256")
 
 export const fileHash = (file: string): string | null => (existsSync(file) ? hashOf(readFileSync(file)) : null);
 
-export function contentHash(root: string, projectId: string): string {
+export const contentHash = (root: string, projectId: string): string => pathsHash(root, projectId, REVIEWABLE);
+
+/** Huella de un conjunto de rutas del proyecto; ignora lo generado por las herramientas. */
+export function pathsHash(root: string, projectId: string, paths: string[]): string {
   const manifest: string[] = [];
   const add = (path: string, isFolder: boolean) => {
     const target = resolveInProject(root, projectId, path);
@@ -29,8 +32,10 @@ export function contentHash(root: string, projectId: string): string {
       add(`${path}/${entry.name}`, entry.isDirectory());
     }
   };
-  for (const path of REVIEWABLE) {
-    if (existsSync(resolveInProject(root, projectId, path))) add(path, path === "website");
+  for (const raw of paths) {
+    const path = raw.replace(/\/$/, "");
+    const target = resolveInProject(root, projectId, path);
+    if (existsSync(target)) add(path, statSync(target).isDirectory());
   }
   return hashOf(manifest.sort().join("\n"));
 }

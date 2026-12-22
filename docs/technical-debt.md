@@ -4,12 +4,7 @@ Hallazgos no bloqueantes de Orion (detalle en `reviews/core.md` y `reviews/core-
 
 | ID | Nivel | Pendiente |
 | --- | --- | --- |
-| M01 | Medio | Una corrección sin cambios en la web se completa igualmente. |
-| M02 | Medio | Disponibilidad, traspaso e inicio discrepan al cancelar una etapa. |
-| M03 | Medio | Dos agentes pueden sobrescribir la misma web. |
-| M04 | Medio (parcial) | Un registro de informe fallido puede dejar el archivo en disco. |
 | M05 | Medio | Actividad manual puede seguir figurando como `observed`. |
-| M06 | Medio | El plan no entrega todas las entradas declaradas; SEO va tras el frontend. |
 | L01 | Bajo | `local-seo` se contradice sobre `copy.md`. |
 | L02 | Bajo | Error de contención sin traducir en la CLI. |
 | R01 | Medio | La FK de correcciones no exige el mismo proyecto que la revisión. |
@@ -19,4 +14,4 @@ Hallazgos no bloqueantes de Orion (detalle en `reviews/core.md` y `reviews/core-
 | R05 | Medio | Un informe importado puede ser de otro cliente. |
 | T07-1 | Medio | `npm audit` en la plantilla: 4 avisos moderados transitivos (`svgo`/`css-what`, solo compilación). |
 
-Antes del primer flujo real se recomienda resolver M01–M04 y M06.
+M01–M04 y M06 se corrigieron el 22-12-2026 (`packages/core/test/debt.test.ts`); pendiente de reverificación de Codex.

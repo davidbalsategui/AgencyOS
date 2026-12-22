@@ -2,7 +2,7 @@ import { findAgent } from "./agents.ts";
 import { all, type Context, newId, now, one, recordEvent, run } from "./context.ts";
 import { transaction } from "./db.ts";
 import { assertDeliverables, normalizePath } from "./deliverables.ts";
-import { approvalProblem, contentHash } from "./evidence.ts";
+import { approvalProblem, contentHash, pathsHash } from "./evidence.ts";
 import { assertOpen, getProject } from "./projects.ts";
 import { TASK_COLUMNS, toTask } from "./rows.ts";
 import {
@@ -214,6 +214,10 @@ function assertGates(ctx: Context, task: Task, status: TaskStatus): void {
     const blocker = deliveryBlocker(ctx, task.projectId);
     if (blocker) throw new AgencyError(`La entrega no puede avanzar: ${blocker}`);
   }
+  if (status === "working") {
+    assertDeliverables(ctx, task.projectId, task.inputFiles, getProject(ctx, task.projectId).mode);
+    assertNoOtherWriter(ctx, task);
+  }
   if (status !== "completed") return;
   if (task.stage === "review") {
     const done = one(ctx, "SELECT 1 FROM reviews WHERE project_id = ? AND status = 'completed' AND content_hash = ?",
@@ -221,6 +225,23 @@ function assertGates(ctx: Context, task: Task, status: TaskStatus): void {
     if (!done) throw new AgencyError("No hay ninguna revisión con veredicto registrado sobre el contenido actual");
   }
   assertDeliverables(ctx, task.projectId, task.outputFiles, getProject(ctx, task.projectId).mode);
+  if (task.stage === "correction") assertChanged(ctx, task);
+}
+
+/** Dos agentes no pueden tener en curso tareas que escriben los mismos archivos. */
+function assertNoOtherWriter(ctx: Context, task: Task): void {
+  const overlaps = (a: string, b: string) => a === b || (a.endsWith("/") && b.startsWith(a)) || (b.endsWith("/") && a.startsWith(b));
+  const busy = listTasks(ctx, { projectId: task.projectId, status: "working" }).find((other) =>
+    other.id !== task.id && other.agentId !== task.agentId &&
+    other.outputFiles.some((path) => task.outputFiles.some((mine) => overlaps(path, mine))));
+  if (busy) throw new AgencyError(`${busy.agentId} ya está escribiendo esos archivos en "${busy.title}": termina antes esa tarea`);
+}
+
+function assertChanged(ctx: Context, task: Task): void {
+  const row = one<{ baseline: string | null }>(ctx, "SELECT baseline_hash AS baseline FROM corrections WHERE task_id = ?", task.id);
+  if (row?.baseline && row.baseline === pathsHash(ctx.root, task.projectId, task.outputFiles)) {
+    throw new AgencyError("La corrección no ha cambiado ningún archivo: corrige, o cancélala y pide una nueva revisión");
+  }
 }
 
 /** Debe llamarse dentro de una transacción. */

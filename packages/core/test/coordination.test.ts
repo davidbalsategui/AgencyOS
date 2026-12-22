@@ -53,17 +53,17 @@ test("flujo STANDARD completo: dependencias, entregables, revisión y aprobació
   agency.createProject({ name: "Demo", mode: "standard" });
   const plan = byStage(agency.planWorkflow("demo"));
   assert.deepEqual([...plan.keys()],
-    ["brief", "strategy", "design", "copy", "frontend", "seo", "review", "delivery"]);
+    ["brief", "strategy", "design", "copy", "seo", "frontend", "review", "delivery"]);
   const deps = (stage: Stage) => agency.listDependencies(plan.get(stage)!.id)
     .map((d) => [...plan].find(([, task]) => task.id === d.dependsOnId)![0]);
-  assert.deepEqual(deps("copy"), ["strategy"]);
-  assert.deepEqual(deps("frontend"), ["design", "copy"]);
-  assert.deepEqual(deps("review"), ["seo"]);
+  assert.deepEqual(deps("copy"), ["design"]);
+  assert.deepEqual(deps("frontend"), ["seo"]);
+  assert.deepEqual(deps("review"), ["frontend"]);
   assert.equal(agency.getProject("demo").status, "planning");
   assert.throws(() => agency.planWorkflow("demo"), /ya tiene un flujo/);
   assert.throws(() => agency.startTask(plan.get("strategy")!.id), /Faltan dependencias/);
 
-  for (const stage of ["brief", "strategy", "design", "copy", "frontend", "seo"] as const) {
+  for (const stage of ["brief", "strategy", "design", "copy", "seo", "frontend"] as const) {
     produce(agency, plan.get(stage)!);
   }
   const reviewTask = plan.get("review")!;
@@ -119,8 +119,8 @@ test("reutiliza el entregable existente de una etapa omitida", (t) => {
   agency.createProject({ name: "Reuso", mode: "standard" });
   agency.writeDeliverable("reuso", "design.md", doc("Plantilla"));
   const plan = byStage(agency.planWorkflow("reuso", { skip: ["strategy", "design"] }));
-  assert.deepEqual(plan.get("frontend")!.inputFiles, ["brief.md", "design.md", "copy.md"]);
-  assert.deepEqual(plan.get("copy")!.inputFiles, ["brief.md"]);
+  assert.deepEqual(plan.get("frontend")!.inputFiles, ["brief.md", "design.md", "copy.md", "seo.md"]);
+  assert.deepEqual(plan.get("copy")!.inputFiles, ["brief.md", "design.md"]);
 });
 
 test("premium exige solicitud expresa y entregables más completos", (t) => {
@@ -247,14 +247,16 @@ test("límite de dos correcciones; la tercera requiere al propietario", (t) => {
 
   const correct = (cycle: number) => {
     const { id } = review(agency, "demo", "CHANGES_REQUIRED");
+    if (cycle === 1) agency.completeTask(plan.get("review")!.id);
     const correction = agency.requestCorrection({ reviewId: id, summary: "Fallo ficticio" });
     assert.equal(correction.cycle, cycle);
     assert.throws(() => agency.requestCorrection({ reviewId: id, summary: "otra" }), /Ya hay/);
     assert.match(agency.workflowStatus("demo").deliveryBlocker!, /no está aprobada/);
-    produce(agency, agency.getTask(correction.taskId));
+    agency.startTask(correction.taskId);
+    agency.writeDeliverable("demo", "website/index.html", `<h1>PRUEBA ${cycle}</h1>`, { agentId: "axel", overwrite: true });
+    agency.completeTask(correction.taskId);
   };
   correct(1);
-  agency.completeTask(plan.get("review")!.id);
   assert.throws(() => agency.startTask(plan.get("delivery")!.id), /no está aprobada/);
   correct(2);
 

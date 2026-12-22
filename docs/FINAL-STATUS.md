@@ -36,7 +36,7 @@ Gratuitas. `npm audit`: 0 en la raíz; 4 moderadas transitivas en la plantilla (
 ## Pruebas (todas superadas en la última ejecución)
 | Prueba | Resultado |
 | --- | --- |
-| `npm run check` (tipos y pruebas) | 60/60 (clon limpio con `npm ci`: 59/59) |
+| `npm run check` (tipos y pruebas) | 65/65 (último clon limpio con `npm ci`: 59/59) |
 | Compilación del panel | Correcta |
 | `npm run test:e2e` | 11/11 |
 | `scripts/check-office.mjs` | 10/10 |
@@ -55,6 +55,10 @@ Errores pendientes conocidos: ninguno bloqueante; ver `docs/technical-debt.md`.
 | `r-39962062` | Desarrollo de AgencyOS (fases 08 y 11-17) | Vigente; usa `reviews/final-review-request.md` |
 | `r-fd0b8c39` | Fases 04-05 | Anterior y sin informe |
 | `r-eda98b8a`, `r-1eb95afe` | Web Áurea Dental | Obsoletas: cerrar con `BLOCKED` |
+
+## Posterior a la ejecución
+Corregidos M01–M04 y M06 (flujo, escritura compartida, informes atómicos, entradas y SEO antes del frontend).
+Migración v5; copia previa en `data/backups/agencyos-antes-v5.db`. Proyectos ya planificados conservan su plan.
 
 ## Git
 Rama `autonomous-run` (desde `main`), commits locales, sin remotos ni push. `projects/`, `data/` y `reviews/`

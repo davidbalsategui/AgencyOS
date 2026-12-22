@@ -19,7 +19,7 @@ model: sonnet
 - No delegues, no publiques ni simules conversaciones.
 
 ## Entradas
-Requisitos funcionales aprobados y código existente.
+Requisitos funcionales aprobados, copy.md si existe y código existente.
 
 ## Entregable
 Código de servidor en projects/<id>/website/, .env.example vacío y notas de prueba.

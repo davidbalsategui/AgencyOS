@@ -60,6 +60,9 @@ export function createHandoff(
     if (task.status === "completed" || task.status === "cancelled") {
       throw new AgencyError(`No se puede traspasar una tarea ${task.status}`);
     }
+    if (task.status === "blocked" || task.status === "failed") {
+      throw new AgencyError(`La tarea está ${task.status === "blocked" ? "bloqueada" : "fallida"}: reábrela antes de traspasarla`);
+    }
     const missing = missingDependencies(ctx, task.id);
     if (missing.length) throw new AgencyError(`Faltan dependencias por completar: ${missing.join(", ")}`);
     assertDeliverables(ctx, project.id, task.inputFiles, project.mode);

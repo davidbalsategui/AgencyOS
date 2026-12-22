@@ -35,32 +35,32 @@ export const WORKFLOW: Record<Stage, StageSpec> = {
     premium: ["Documenta estados, variantes de componentes y revisión visual en móvil y escritorio."],
   },
   copy: {
-    agent: "leo", title: "Copywriting", needs: ["strategy"], inputs: ["brief.md", "strategy.md"], outputs: ["copy.md"],
+    agent: "leo", title: "Copywriting", needs: ["strategy", "design"], inputs: ["brief.md", "strategy.md", "design.md"], outputs: ["copy.md"],
     objective: "Redactar titulares, secciones, CTA y microcopy.",
     criteria: ["Sin testimonios, cifras ni acreditaciones inventadas."],
   },
   frontend: {
-    agent: "axel", title: "Frontend", needs: ["design", "copy"],
-    inputs: ["brief.md", "design.md", "copy.md"], outputs: ["website/"],
+    agent: "axel", title: "Frontend", needs: ["design", "copy", "seo"],
+    inputs: ["brief.md", "design.md", "copy.md", "seo.md"], outputs: ["website/"],
     objective: "Implementar la web accesible y adaptable.",
     criteria: ["Funciona en móvil y escritorio; usa los textos aprobados."],
   },
   backend: {
-    agent: "kai", title: "Backend", needs: ["frontend"], inputs: ["brief.md", "website/"], outputs: ["website/"],
+    agent: "kai", title: "Backend", needs: ["frontend"], inputs: ["brief.md", "copy.md", "website/"], outputs: ["website/"],
     objective: "Implementar formularios, integraciones o persistencia necesarios.",
     criteria: ["Validación en servidor, antiabuso y privacidad; sin credenciales en el código."],
   },
   seo: {
-    agent: "sage", title: "SEO y conversión", needs: ["frontend"],
-    inputs: ["brief.md", "copy.md", "website/"], outputs: ["seo.md"],
-    objective: "Comprobar metadatos, datos estructurados, indexación y conversión.",
+    agent: "sage", title: "SEO y conversión", needs: ["copy"],
+    inputs: ["brief.md", "strategy.md", "copy.md"], outputs: ["seo.md"],
+    objective: "Definir metadatos, datos estructurados, indexación y conversión que aplicará el frontend.",
     criteria: ["Sin promesas de posicionamiento ni métricas inventadas."],
   },
   review: {
     agent: "orion", title: "Revisión independiente", needs: ["frontend", "backend", "seo"],
     inputs: ["brief.md", "website/", "seo.md"], outputs: ["review.md"],
     objective: "Revisar la web de forma independiente y emitir veredicto.",
-    criteria: ["Informe con fallos reproducibles y un veredicto."],
+    criteria: ["Informe con fallos reproducibles y un veredicto.", "Si existe seo.md, sus recomendaciones están aplicadas o justificadas."],
     premium: ["Incluye accesibilidad, rendimiento y seguridad con evidencia."],
   },
   delivery: {
@@ -73,8 +73,8 @@ export const WORKFLOW: Record<Stage, StageSpec> = {
 
 const DEFAULT_STAGES: Record<ProjectMode, Stage[]> = {
   eco: ["brief", "copy", "frontend", "review", "delivery"],
-  standard: ["brief", "strategy", "design", "copy", "frontend", "seo", "review", "delivery"],
-  premium: ["brief", "strategy", "design", "copy", "frontend", "seo", "review", "delivery"],
+  standard: ["brief", "strategy", "design", "copy", "seo", "frontend", "review", "delivery"],
+  premium: ["brief", "strategy", "design", "copy", "seo", "frontend", "review", "delivery"],
 };
 
 const MODE_NOTE: Record<ProjectMode, string> = {
@@ -163,12 +163,13 @@ export interface WorkflowStatus {
 }
 
 export function workflowStatus(ctx: Context, projectId: string): WorkflowStatus {
-  const { id } = getProject(ctx, projectId);
+  const { id, mode } = getProject(ctx, projectId);
   const rank = (t: Task) => (t.stage === "correction" ? STAGES.indexOf("delivery") - 0.5 : STAGES.indexOf(t.stage!));
   const tasks = listTasks(ctx, { projectId: id }).filter((t) => t.stage).sort((a, b) => rank(a) - rank(b))
     .map((t) => ({
       ...t,
       ready: (t.status === "assigned" || t.status === "pending") && !missingDependencies(ctx, t.id).length &&
+        t.inputFiles.every((p) => !deliverableProblem(ctx.root, id, p, mode)) &&
         (t.stage !== "delivery" || !deliveryBlocker(ctx, id)),
     }));
   const [{ cycles }] = all<{ cycles: number }>(ctx,
