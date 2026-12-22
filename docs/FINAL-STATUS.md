@@ -13,7 +13,7 @@
 | 10 | Auditoría comercial | **Pendiente de Codex** (solo autocomprobación) |
 | 11 | Panel local | Probado |
 | 12-13 | Oficina y personajes | Probado |
-| 14 | Actividad real | Parcial: `SessionStart` y `SessionEnd` vistos en vivo; subagentes no |
+| 14 | Actividad real | Probado en vivo: sesión, herramientas y un subagente (Nova); `SessionStart`/`End` en la CLI |
 | 15 | Prueba integral | Probado |
 | 16 | Optimización | Hecha; auditoría final **pendiente de Codex** |
 | 17 | Documentación y arranque | Hecha; sin push ni publicación |
@@ -23,8 +23,7 @@ Panel (11 secciones), oficina PixiJS con ocho personajes, clientes, actividad ob
 generador y demo web, guía rápida y script de arranque.
 
 ## Parcial o no hecho
-- Hooks **no instalados**: `npm run hooks -- install` (decisión tuya; modifica ajustes de Claude Code del proyecto).
-- Inicio y fin de subagentes sin verificar: la CLI de terminal no tiene sesión iniciada (`claude` y `/login`).
+- Hooks instalados en `.claude/settings.local.json` (retirar: `npm run hooks -- uninstall`).
 - Skills no muestra su historial de uso; consumo sin tokens, cuota ni coste (no disponibles).
 - Sin Lighthouse, lector de pantalla, Firefox/Safari ni móvil físico.
 - Web demo: textos legales, fotos propias y equipo reales pendientes para un cliente.
@@ -37,7 +36,7 @@ Gratuitas. `npm audit`: 0 en la raíz; 4 moderadas transitivas en la plantilla (
 ## Pruebas (todas superadas en la última ejecución)
 | Prueba | Resultado |
 | --- | --- |
-| `npm run check` (tipos y pruebas) | 59/59, también en un clon limpio con `npm ci` |
+| `npm run check` (tipos y pruebas) | 60/60 (clon limpio con `npm ci`: 59/59) |
 | Compilación del panel | Correcta |
 | `npm run test:e2e` | 11/11 |
 | `scripts/check-office.mjs` | 10/10 |
@@ -71,5 +70,4 @@ Detener: Ctrl+C (o cerrar los servidores del panel de navegador si los dejó abi
 ## Siguientes pasos
 1. Probar el panel y la oficina.
 2. Pedir a Codex las dos revisiones (web y auditoría final).
-3. Instalar los hooks y lanzar un subagente para verificar la actividad real.
-4. Decidir la integración de `autonomous-run` en `main`.
+3. Decidir la integración de `autonomous-run` en `main`.

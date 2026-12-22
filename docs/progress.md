@@ -7,9 +7,9 @@
 - Fase 09: demo ficticia `projects/clinica-aurea/website/` (noindex).
 - Fase 10: preparada, pendiente de Codex (`r-c4856956`; `r-eda98b8a` y `r-1eb95afe` obsoletas).
 - Fase 11: panel `apps/dashboard/`; 12-13: oficina PixiJS y personajes.
-- Fase 14: `packages/monitor`; en vivo solo SessionStart/End; hooks sin instalar.
+- Fase 14: `packages/monitor`; hooks instalados; verificados en vivo con Nova.
 - Fases 15-17: prueba integral, optimización, guía `docs/QUICKSTART.md` y `scripts/start.ps1`.
-- Evidencia: `npm run check` 59/59, e2e 11/11, oficina 10/10, auditorías sin incidencias.
+- Evidencia: `npm run check` 60/60, e2e 11/11, oficina 10/10, auditorías sin incidencias.
 - No medido: Lighthouse, lector de pantalla, otros navegadores, móvil físico.
 - Pendiente no bloqueante: `docs/technical-debt.md`.
 - Git: rama `autonomous-run`, commits locales, sin remotos.

@@ -71,3 +71,20 @@ test("las observaciones antiguas se purgan al iniciar una sesión", (t) => {
   agency.recordObservation({ sessionId: "nueva", kind: "session_start" });
   assert.deepEqual(agency.listObservations().map((o) => o.sessionId), ["nueva"]);
 });
+
+test("una señal rezagada no reabre un subagente ya terminado", (t) => {
+  const agency = setup(t);
+  const nova = { sessionId: "s", agentRef: "a1", agentType: "nova" };
+  agency.recordObservation({ ...nova, kind: "subagent_start", at: at(0) });
+  agency.recordObservation({ ...nova, kind: "subagent_stop", at: at(1) });
+  agency.recordObservation({ ...nova, kind: "tool_end", toolUseId: "u1", at: at(2) });
+  agency.recordObservation({ ...nova, kind: "tool_start", toolUseId: "u2", at: at(2) });
+  assert.equal(state(agency, "nova", 3), false);
+  // La sesión principal: el fin rezagado de una herramienta no la reactiva tras «stop».
+  agency.recordObservation({ sessionId: "s", kind: "stop", at: at(3) });
+  agency.recordObservation({ sessionId: "s", kind: "tool_end", toolUseId: "u3", at: at(4) });
+  assert.equal(state(agency, "atlas", 5), false);
+  // Si el subagente se reanuda, vuelve a contar.
+  agency.recordObservation({ ...nova, kind: "subagent_start", at: at(6) });
+  assert.equal(state(agency, "nova", 7), true);
+});

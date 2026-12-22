@@ -37,7 +37,7 @@ export function recordObservation(ctx: Context, input: ObservationInput): boolea
   const at = input.at ?? now();
   const toolUseId = short(input.toolUseId, 120);
   const key = createHash("sha256")
-    .update([sessionId, agentRef, kind, toolUseId ?? (agentRef ? "" : at)].join("|")).digest("hex");
+    .update([sessionId, agentRef, kind, toolUseId ?? at].join("|")).digest("hex");
   if (kind === "session_start") {
     run(ctx, "DELETE FROM observations WHERE at < ?", new Date(Date.parse(at) - RETENTION_MS).toISOString());
   }
@@ -61,12 +61,21 @@ export function liveActivity(ctx: Context, at: string = now()): LiveActivity[] {
     ORDER BY at, id`, since, at);
   // Una entrada por instancia: la sesión principal o cada subagente.
   const open = new Map<string, Observation>();
+  // Los hooks son asíncronos: una señal de herramienta puede llegar después del cierre.
+  const finished = new Set<string>();
   for (const event of recent) {
     const key = `${event.sessionId}|${event.agentRef ?? ""}`;
     if (event.kind === "session_end") {
       for (const k of open.keys()) if (k.startsWith(`${event.sessionId}|`)) open.delete(k);
-    } else if (event.kind === "subagent_stop" || event.kind === "stop") open.delete(key);
-    else if (event.kind !== "session_start") open.set(key, event);
+    } else if (event.kind === "subagent_stop") {
+      finished.add(key);
+      open.delete(key);
+    } else if (event.kind === "stop") open.delete(key);
+    else if (event.kind === "subagent_start") {
+      finished.delete(key);
+      open.set(key, event);
+    } else if (event.kind === "tool_start" && !finished.has(key)) open.set(key, event);
+    else if (event.kind === "tool_end" && open.has(key)) open.set(key, event);
   }
   return [...open.values()].filter((e) => e.agentId).map((e) =>
     ({ agentId: e.agentId!, active: true, tool: e.tool, since: e.at, sessionId: e.sessionId }));
