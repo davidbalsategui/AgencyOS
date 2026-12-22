@@ -1,7 +1,6 @@
 import * as clients from "./clients.ts";
 import * as observations from "./observations.ts";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { listEvents } from "./activity.ts";
 import { agentStatus, listAgents } from "./agents.ts";
 import type { Context } from "./context.ts";
@@ -43,7 +42,7 @@ function bind<T extends Record<string, (ctx: Context, ...args: never[]) => unkno
 }
 
 export function openAgency(options: AgencyOptions = {}) {
-  const root = resolve(options.root ?? fileURLToPath(new URL("../../../", import.meta.url)));
+  const root = resolve(options.root ?? join(import.meta.dirname, "..", "..", ".."));
   const origin = oneOf(options.origin ?? "manual", EVENT_ORIGINS, "Origen");
   const ctx: Context = { db: openDatabase(join(root, "data", "agencyos.db")), root, origin };
 
