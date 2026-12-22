@@ -1,4 +1,6 @@
 import type { Agency } from "@agencyos/core";
+import skills from "@agencyos/shared/skills.json" with { type: "json" };
+import { translateStatuses } from "../labels.ts";
 import type { LiveState, OfficeAgent } from "../office-types.ts";
 
 /** El observado vigente manda; si no, lo declarado en tareas; si no hay nada, "sin señal". */
@@ -20,6 +22,9 @@ export function officeAgents(agency: Agency): OfficeAgent[] {
       statusSource: observed ? "observado" : task ? "declarado" : "sin señal",
       task: task?.title,
       project: task ? names.get(task.projectId) : undefined,
+      skills: skills.filter((s) => s.agent === agent.id).map((s) => s.name),
+      recent: agency.listEvents({ agentId: agent.id, limit: 3 }).map((e) => translateStatuses(e.message)),
+      completed: status.tasks.filter((t) => t.status === "completed").length,
     };
   });
 }

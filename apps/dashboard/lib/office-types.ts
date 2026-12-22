@@ -10,6 +10,10 @@ export interface OfficeAgent {
   statusSource: StatusSource;
   task?: string;
   project?: string;
+  skills: string[];
+  recent: string[];
+  /** Tareas completadas: al aumentar, el personaje celebra. */
+  completed: number;
 }
 
 export interface OfficeProps {
