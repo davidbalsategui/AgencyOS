@@ -18,6 +18,5 @@ Hallazgos no bloqueantes de Orion (detalle en `reviews/core.md` y `reviews/core-
 | R04 | Bajo | Cambiar el modo tras planificar deja un plan incoherente. |
 | R05 | Medio | Un informe importado puede ser de otro cliente. |
 | T07-1 | Medio | `npm audit` en la plantilla: 4 avisos moderados transitivos (`svgo`/`css-what`, solo compilación). |
-| T09-1 | Medio | `website review` devuelve una solicitud abierta aunque el contenido haya cambiado; hay que cerrarla (`BLOCKED`) y pedir otra con `agency review request`. |
 
 Antes del primer flujo real se recomienda resolver M01–M04 y M06.

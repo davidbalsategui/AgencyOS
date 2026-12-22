@@ -196,6 +196,8 @@ export function openDatabase(file: string): DatabaseSync {
 }
 
 function migrate(db: DatabaseSync): void {
+  // Al día: sin transacción, para no tomar el bloqueo de escritura en cada apertura.
+  if (Number(db.prepare("PRAGMA user_version").get()?.user_version) === MIGRATIONS.length) return;
   transaction(db, () => {
     const version = Number(db.prepare("PRAGMA user_version").get()?.user_version);
     if (version > MIGRATIONS.length) {

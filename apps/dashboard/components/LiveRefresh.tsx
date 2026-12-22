@@ -2,20 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { subscribeLive } from "@/lib/live";
 
 /** Vuelve a pedir los datos de servidor cuando cambia el estado, sin recargar la página. */
 export function LiveRefresh({ initial }: { initial: string }) {
   const router = useRouter();
   const current = useRef(initial);
-  useEffect(() => {
-    const source = new EventSource("/api/events");
-    source.onmessage = (event) => {
-      const next = JSON.stringify(JSON.parse(event.data));
+  useEffect(() => subscribeLive({
+    state: (state) => {
+      const next = JSON.stringify(state);
       if (next === current.current) return;
       current.current = next;
       router.refresh();
-    };
-    return () => source.close();
-  }, [router]);
+    },
+  }), [router]);
   return null;
 }

@@ -64,3 +64,10 @@ test("una revisión queda obsoleta cuando cambia el contenido", (t) => {
   agency.writeDeliverable("demo", "brief.md", "# Brief\n\nCambiado.", { overwrite: true });
   assert.equal(agency.reviewIsStale(review.id), true);
 });
+
+test("las observaciones antiguas se purgan al iniciar una sesión", (t) => {
+  const agency = setup(t);
+  agency.recordObservation({ sessionId: "vieja", kind: "session_start", at: "2020-01-01T00:00:00.000Z" });
+  agency.recordObservation({ sessionId: "nueva", kind: "session_start" });
+  assert.deepEqual(agency.listObservations().map((o) => o.sessionId), ["nueva"]);
+});

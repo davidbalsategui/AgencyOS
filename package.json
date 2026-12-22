@@ -16,7 +16,11 @@
     "test": "node --test \"apps/*/test/**/*.test.ts\" \"packages/*/test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test",
     "website": "node packages/website/src/cli.ts",
-    "hooks": "node packages/monitor/src/cli.ts"
+    "hooks": "node packages/monitor/src/cli.ts",
+    "dev": "npm run dev -w apps/dashboard",
+    "build": "npm run build -w apps/dashboard",
+    "start": "npm run start -w apps/dashboard",
+    "test:e2e": "node scripts/e2e-dashboard.mjs reviews/captures/dashboard"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

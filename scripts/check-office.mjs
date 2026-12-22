@@ -72,7 +72,10 @@ await context.close();
 const calm = await open({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
 const still = await shot(calm.page);
 await calm.page.waitForTimeout(1500);
+await calm.page.locator("canvas").screenshot({ path: join(out, "oficina-movimiento-reducido.png") });
 check("movimiento reducido: escena quieta", still.equals(await shot(calm.page)));
+// Un lienzo vacío comprime a muy pocos KB.
+check("movimiento reducido: escena dibujada", still.length > 30_000);
 await calm.context.close();
 
 const mobile = await open({ viewport: { width: 375, height: 812 } });

@@ -1,15 +1,23 @@
 # AgencyOS
 
-Agencia local para crear webs comerciales. Instrucciones en `CLAUDE.md`, guía en `GUIA.md`, estado en `docs/progress.md`.
+Agencia local para crear webs comerciales: un núcleo de tareas sobre SQLite, ocho agentes con sus skills,
+un panel web con oficina virtual en pixel art y un generador de webs Astro.
+
+Guía de uso: [docs/QUICKSTART.md](docs/QUICKSTART.md). Estado: [docs/FINAL-STATUS.md](docs/FINAL-STATUS.md).
+Instrucciones para agentes en `CLAUDE.md`.
 
 ## Arranque
 
 Requiere Node.js 24 LTS o superior, npm y Git.
 
 ```
-npm install
-npm run check
+npm ci
+npm run check       # tipos y pruebas
+npm run build       # panel
+npm run start       # panel en http://localhost:3000
 ```
+
+En Windows, `powershell -File scripts\start.ps1` hace lo anterior. `npm run dev` arranca el panel en desarrollo.
 
 ## CLI
 
@@ -98,8 +106,10 @@ Recorrido: `project create` → `workflow plan` → por cada tarea lista (`*` en
 
 ## Estructura
 
-- `apps/*`: aplicaciones (aún vacío).
-- `packages/*`: código compartido (`@agencyos/core`).
+- `apps/dashboard/`: panel Next.js y oficina PixiJS.
+- `packages/core`, `shared`, `website`, `monitor`: núcleo, registros, generador y hooks.
+- `templates/business-base/`: plantilla Astro (instalación propia).
+- `.claude/`: agentes y skills.
 - `projects/`, `reviews/`, `data/`: privados, fuera de Git.
 
 ## Plantilla de negocio
@@ -126,3 +136,44 @@ Lo que no necesita IA también se ejecuta a mano:
 
 `encargo.json` mínimo: `{"name":"…","sector":"…","objective":"…","services":[{"name":"…"}],"contact":{"email":"…"}}`. Resto de campos en `.claude/skills/create-website/SKILL.md`.
 Las direcciones visuales se leen de `templates/business-base/src/config/directions.ts`; una nueva se añade allí, en el tipo `Direction` y en `styles/directions.css`.
+
+## Arquitectura
+
+Claude Code → hooks locales (opcionales) → `@agencyos/monitor` → SQLite (`data/agencyos.db`) ← `@agencyos/core`
+← panel Next.js (solo servidor) → oficina PixiJS en el navegador. El panel se actualiza por SSE y no llama a
+ningún modelo.
+
+## Agentes y skills
+
+Atlas, Nova, Luna, Leo, Axel, Kai, Sage (Claude) y Orion (Codex, externo). Registros en
+`packages/shared/agents.json` y `skills.json`; definiciones en `.claude/`.
+
+## Panel y oficina
+
+Solo escucha en 127.0.0.1 y rechaza otros Host y orígenes. No ejecuta comandos. La oficina permite ampliar,
+desplazar, pantalla completa y consultar cada agente; respeta el movimiento reducido y se pausa en segundo plano.
+
+## Hooks (opcionales)
+
+`npm run hooks -- status | print | install | uninstall`. Escriben solo en `.claude/settings.local.json`
+del proyecto y conservan el resto de ajustes. No guardan prompts, rutas ni contenido; las observaciones se
+purgan a los 30 días.
+
+## Codex
+
+La revisión es externa y manual: se solicita en el panel o CLI y el propietario registra informe y veredicto.
+
+## Pruebas
+
+```
+npm run check
+npm run build && npm run test:e2e
+node scripts/audit-site.mjs http://localhost:3000 reviews/captures/panel / /oficina /tareas
+```
+
+Las pruebas de navegador usan Microsoft Edge instalado (`BROWSER_CHANNEL=chrome` para Chrome). En Git Bash,
+antepón `MSYS_NO_PATHCONV=1` a `audit-site.mjs`.
+
+## Problemas
+
+Consulta el final de [docs/QUICKSTART.md](docs/QUICKSTART.md) y [docs/technical-debt.md](docs/technical-debt.md).

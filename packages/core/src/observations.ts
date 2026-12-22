@@ -7,6 +7,7 @@ import { AgencyError, type LiveActivity, type Observation, OBSERVATION_KINDS, on
 
 /** Sin señales durante este tiempo, la actividad se considera obsoleta. */
 export const ACTIVITY_TTL_MS = 10 * 60_000;
+const RETENTION_MS = 30 * 24 * 60 * 60_000;
 
 export interface ObservationInput {
   sessionId: string;
@@ -37,6 +38,9 @@ export function recordObservation(ctx: Context, input: ObservationInput): boolea
   const toolUseId = short(input.toolUseId, 120);
   const key = createHash("sha256")
     .update([sessionId, agentRef, kind, toolUseId ?? (agentRef ? "" : at)].join("|")).digest("hex");
+  if (kind === "session_start") {
+    run(ctx, "DELETE FROM observations WHERE at < ?", new Date(Date.parse(at) - RETENTION_MS).toISOString());
+  }
   return Number(run(ctx, `INSERT OR IGNORE INTO observations
     (session_id, agent_ref, agent_type, agent_id, kind, tool, model, at, dedupe) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     sessionId, agentRef, agentType, agentId, kind, short(input.tool), short(input.model), at, key).changes) > 0;
