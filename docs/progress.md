@@ -1,0 +1,15 @@
+# Estado de AgencyOS
+- Modo ECO.
+- Última fase verificada: 03.1 (compatibilidad agentes/skills), 2026-12-22.
+- Fase 01: workspaces npm, TypeScript, `@agencyos/core`, README, .gitignore.
+- Fase 02: seis subagentes en `.claude/agents/`; registro de ocho en `packages/shared/agents.json`.
+- Fase 03: ocho skills en `.claude/skills/`; registro en `packages/shared/skills.json`; test `skills.test.ts`.
+- Fase 03.1: la sesión lista 6 subagentes y 8 skills; registros y archivos coinciden; sin precarga.
+- Corregido: la web del cliente es `projects/<id>/website/` (antes `site/`).
+- Evidencia: `npm run check` 6/6.
+- Error de fase 03: `ls projects` sobre carpeta inexistente (exit 2); inocuo, sin cambios necesarios.
+- Limitaciones: agentes y skills sin ejecutar; sin parser YAML completo; avatares solo como referencia; Codex sin probar.
+- Observación: `local-seo` dice "antes de redactar" pero lista `copy.md` como entrada.
+- Git: primer commit local como punto de recuperación. Sin remotos ni push.
+- Bloqueos: ninguno.
+- Siguiente: Claude, prompts/04.md.

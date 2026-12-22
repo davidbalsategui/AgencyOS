@@ -1,0 +1,51 @@
+# Dependencias y compilados (Node, TypeScript, Next.js, Astro)
+node_modules/
+dist/
+build/
+out/
+coverage/
+.next/
+.astro/
+.vercel/
+.netlify/
+*.tsbuildinfo
+next-env.d.ts
+
+# SQLite
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+credentials*.json
+secrets*.json
+.claude/settings.local.json
+
+# Datos privados de clientes
+/projects/
+/data/
+/reviews/
+
+# Temporales, logs y sistema
+*.log
+*.tmp
+*.temp
+*.swp
+tmp/
+temp/
+.cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/

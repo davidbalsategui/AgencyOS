@@ -1,0 +1,10 @@
+[
+  { "id": "atlas", "name": "Atlas", "role": "Project Manager", "provider": "anthropic", "kind": "main-session", "model": "sonnet", "color": "#2563EB", "avatar": "avatars/atlas", "specialties": ["coordinación", "planificación"] },
+  { "id": "nova", "name": "Nova", "role": "Business Strategist", "provider": "anthropic", "kind": "subagent", "model": "haiku", "color": "#7C3AED", "avatar": "avatars/nova", "specialties": ["estrategia", "audiencia", "oferta"] },
+  { "id": "luna", "name": "Luna", "role": "UI/UX Designer", "provider": "anthropic", "kind": "subagent", "model": "sonnet", "color": "#DB2777", "avatar": "avatars/luna", "specialties": ["dirección artística", "diseño web"] },
+  { "id": "leo", "name": "Leo", "role": "Conversion Copywriter", "provider": "anthropic", "kind": "subagent", "model": "haiku", "color": "#D97706", "avatar": "avatars/leo", "specialties": ["copywriting", "microcopy"] },
+  { "id": "axel", "name": "Axel", "role": "Frontend Developer", "provider": "anthropic", "kind": "subagent", "model": "sonnet", "color": "#0891B2", "avatar": "avatars/axel", "specialties": ["interfaces", "accesibilidad", "rendimiento"] },
+  { "id": "kai", "name": "Kai", "role": "Backend Developer", "provider": "anthropic", "kind": "subagent", "model": "sonnet", "color": "#059669", "avatar": "avatars/kai", "specialties": ["formularios", "integraciones", "datos"] },
+  { "id": "sage", "name": "Sage", "role": "SEO & CRO Specialist", "provider": "anthropic", "kind": "subagent", "model": "haiku", "color": "#65A30D", "avatar": "avatars/sage", "specialties": ["SEO local", "conversión"] },
+  { "id": "orion", "name": "Orion", "role": "Quality Assurance", "provider": "openai-codex", "kind": "external", "model": null, "color": "#DC2626", "avatar": "avatars/orion", "specialties": ["revisión independiente", "pruebas"] }
+]
