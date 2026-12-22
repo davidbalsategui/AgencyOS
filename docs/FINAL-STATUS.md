@@ -52,7 +52,8 @@ Errores pendientes conocidos: ninguno bloqueante; ver `docs/technical-debt.md`.
 | Id | Qué | Nota |
 | --- | --- | --- |
 | `r-c4856956` | Web Áurea Dental | Vigente (`reviews/web-review-request.md`) |
-| `r-fd0b8c39` | Desarrollo de AgencyOS | Anterior a las fases 11-17; usa `reviews/final-review-request.md` |
+| `r-39962062` | Desarrollo de AgencyOS (fases 08 y 11-17) | Vigente; usa `reviews/final-review-request.md` |
+| `r-fd0b8c39` | Fases 04-05 | Anterior y sin informe |
 | `r-eda98b8a`, `r-1eb95afe` | Web Áurea Dental | Obsoletas: cerrar con `BLOCKED` |
 
 ## Git

@@ -13,4 +13,4 @@
 - No medido: Lighthouse, lector de pantalla, otros navegadores, móvil físico.
 - Pendiente no bloqueante: `docs/technical-debt.md`.
 - Git: rama `autonomous-run`, commits locales, sin remotos.
-- Siguiente: Codex 16 con `reviews/final-review-request.md` y revisión de la web (prompts/10.md).
+- Siguiente: Codex 16 (`r-39962062`, `reviews/final-review-request.md`) y revisión de la web (prompts/10.md).
