@@ -86,7 +86,8 @@ await step("solicitar revisión", async () => {
   await go("/revisiones");
   await page.getByLabel("Qué se revisa").selectOption({ label: "Web de Proyecto E2E" });
   await page.getByRole("button", { name: "Solicitar revisión" }).click();
-  await see(/Solicitada|Pendiente/);
+  // Espera la confirmación: reiniciar antes cortaría la petición en curso.
+  await see("Solicitud creada");
 });
 await step("persistencia tras reiniciar el servidor", async () => {
   await stopServer();
