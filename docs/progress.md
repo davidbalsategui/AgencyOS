@@ -12,5 +12,5 @@
 - Evidencia: `npm run check` 65/65, e2e 11/11, oficina 10/10, auditorías sin incidencias.
 - No medido: Lighthouse, lector de pantalla, otros navegadores, móvil físico.
 - Deuda M01–M04 y M06 corregida (migración v5), sin reverificar. Resto: `docs/technical-debt.md`.
-- Git: rama `autonomous-run`, commits locales, sin remotos.
+- Git: `main` publicado en https://github.com/davidbalsategui/AgencyOS (público).
 - Siguiente: Codex 16 (`r-39962062`, `reviews/final-review-request.md`) y revisión de la web (prompts/10.md).

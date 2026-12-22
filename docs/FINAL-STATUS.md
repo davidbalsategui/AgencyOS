@@ -61,7 +61,7 @@ Corregidos M01–M04 y M06 (flujo, escritura compartida, informes atómicos, ent
 Migración v5; copia previa en `data/backups/agencyos-antes-v5.db`. Proyectos ya planificados conservan su plan.
 
 ## Git
-Rama `autonomous-run` (desde `main`), commits locales, sin remotos ni push. `projects/`, `data/` y `reviews/`
+Publicado en `main` en https://github.com/davidbalsategui/AgencyOS (público), a petición del propietario. `projects/`, `data/` y `reviews/`
 quedan fuera. Copia previa de la base: `data/backups/agencyos-antes-v4.db`.
 
 ## Direcciones y arranque
@@ -75,4 +75,4 @@ Detener: Ctrl+C (o cerrar los servidores del panel de navegador si los dejó abi
 ## Siguientes pasos
 1. Probar el panel y la oficina.
 2. Pedir a Codex las dos revisiones (web y auditoría final).
-3. Decidir la integración de `autonomous-run` en `main`.
+
