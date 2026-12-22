@@ -20,7 +20,8 @@
     "dev": "npm run dev -w apps/dashboard",
     "build": "npm run build -w apps/dashboard",
     "start": "npm run start -w apps/dashboard",
-    "test:e2e": "node scripts/e2e-dashboard.mjs reviews/captures/dashboard"
+    "test:e2e": "node scripts/e2e-dashboard.mjs reviews/captures/dashboard",
+    "simulate": "node scripts/simulate.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

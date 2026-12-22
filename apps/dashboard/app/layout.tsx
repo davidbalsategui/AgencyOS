@@ -22,7 +22,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <div className="min-h-dvh lg:flex">
           <Nav />
           <main id="contenido" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-7xl">{children}</div>
+            <div className="mx-auto max-w-7xl">
+              {process.env.AGENCYOS_DEMO === "1" && (
+                <p role="status" className="note mb-4">Simulación con datos ficticios. No hay agentes ejecutándose.</p>
+              )}
+              {children}
+            </div>
           </main>
         </div>
       </body>
